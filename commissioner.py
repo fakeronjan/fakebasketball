@@ -1186,11 +1186,21 @@ class CommissionerGame:
                     self._show_farewell()
                     break
         except _QuitSignal:
-            if self.league is not None and self.league.seasons:
+            # Quitting before the current season is recorded (regular season or playoffs)
+            # must not save: the save would have season_num ahead of the history, and the
+            # next load skipped that season entirely (found by fuzzing 12/29/2026). The
+            # autosave from the end of the previous season stays, and the season replays.
+            mid_season = (self.league is not None
+                          and self.season_num > len(self.league.seasons))
+            if self.league is not None and self.league.seasons and not mid_season:
                 _do_save(self)
                 clear()
                 print(f"\n  {GREEN}Game saved.{RESET}  See you next season, Commissioner.\n")
-            # else: quit from start menu — no game to save, just exit cleanly
+            elif mid_season and self.league.seasons:
+                clear()
+                print(f"\n  {GREEN}Game saved after Season {len(self.league.seasons)}.{RESET}  "
+                      f"Season {self.season_num} will replay from the start.\n")
+            # else: quit from start menu or during Season 1 — nothing saved yet, exit cleanly
 
     def _start_menu(self) -> None:
         """Startup menu — new game or continue a saved one."""
