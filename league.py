@@ -41,8 +41,8 @@ def _player_hof_blurb(player: "Player", mvp_n: int, fmvp_n: int,
     if dpoy_n:
         parts.append(f"{dpoy_n}× DPOY")
     awards_str = ", ".join(parts) if parts else "career excellence"
-    return (f"{player.career_games}G  {player.career_ppg:.1f} PPG  "
-            f"{player.career_fg_pct*100:.1f}% FG  ·  {awards_str}")
+    return (f"{player.career_games}G  {player.career_ppg:z.1f} PPG  "
+            f"{player.career_fg_pct*100:z.1f}% FG  ·  {awards_str}")
 
 
 def _coach_hof_blurb(coach: "Coach", coy_n: int) -> str:
@@ -54,7 +54,7 @@ def _coach_hof_blurb(coach: "Coach", coy_n: int) -> str:
         parts.append(f"{coy_n}× COY")
     awards_str = ", ".join(parts) if parts else "career excellence"
     return (f"{coach.seasons_coached} seasons  "
-            f"{coach.career_win_pct*100:.1f}% W  ·  {awards_str}")
+            f"{coach.career_win_pct*100:z.1f}% W  ·  {awards_str}")
 
 
 class League:
@@ -463,7 +463,7 @@ class League:
         # ── Standard motivation-based grievances ──────────────────────────────
         if owner.motivation == MOT_MONEY:
             if owner.last_net_profit < 0:
-                return (f"{p} lost ${abs(owner.last_net_profit):.1f}M this season. "
+                return (f"{p} lost ${abs(owner.last_net_profit):z.1f}M this season. "
                         f"{p} needs a bigger market or a leaner operation.")
             else:
                 return f"{p} is watching {pp} margins shrink. The economics of this market concern {owner.pronoun_obj}."
@@ -482,8 +482,8 @@ class League:
             return f"{p} expects more. This team isn't competing at the level {p} signed up for."
 
         else:  # local_hero
-            return (f"The community isn't buying in. With {team.popularity:.0%} popularity "
-                    f"and {team.market_engagement:.0%} market engagement, "
+            return (f"The community isn't buying in. With {team.popularity:z.0%} popularity "
+                    f"and {team.market_engagement:z.0%} market engagement, "
                     f"{owner.pronoun} feels {pp} investment isn't paying off.")
 
     def update_all_owner_happiness(self, season: Season) -> None:
@@ -1919,11 +1919,11 @@ class League:
         # 1. Legitimacy (Major 0.50)
         legit = self.legitimacy
         if legit >= 0.85:
-            legit_label = f"Legitimacy strong ({legit:.0%})"
+            legit_label = f"Legitimacy strong ({legit:z.0%})"
         elif legit >= 0.65:
-            legit_label = f"Legitimacy moderate ({legit:.0%})"
+            legit_label = f"Legitimacy moderate ({legit:z.0%})"
         else:
-            legit_label = f"Legitimacy weak ({legit:.0%}) — fan trust eroding"
+            legit_label = f"Legitimacy weak ({legit:z.0%}) — fan trust eroding"
         ic.append((0.50, legit, "Legitimacy", legit_label))
 
         # 2. Grudge markets (Moderate 0.20)
@@ -1976,7 +1976,7 @@ class League:
             avg_h = sum(p.happiness * w for p, w in star_players) / total_sw
             unhappy = sum(1 for p, _ in star_players if p.happiness < 0.40)
             if unhappy == 0:
-                star_label = f"Star players content ({avg_h:.0%} avg)"
+                star_label = f"Star players content ({avg_h:z.0%} avg)"
             elif unhappy == 1:
                 star_label = "1 star unhappy — departure risk"
             else:
@@ -1997,7 +1997,7 @@ class League:
             mean_nr = sum(nets) / len(nets)
             std_nr = (sum((x - mean_nr) ** 2 for x in nets) / len(nets)) ** 0.5
             spread_score = max(0.0, 1.0 - std_nr / 8.0)
-            pc.append((0.25, spread_score, "Rating Spread", f"Team net ratings spread ±{std_nr:.1f} pts"))
+            pc.append((0.25, spread_score, "Rating Spread", f"Team net ratings spread ±{std_nr:z.1f} pts"))
         else:
             pc.append((0.25, 0.70, "Rating Spread", "Insufficient data"))
 
@@ -2074,7 +2074,7 @@ class League:
             profits = [t.owner.last_net_profit for t in teams_w_owners]
             gap = max(profits) - min(profits)
             gap_score = max(0.0, 1.0 - gap / 30.0)
-            pc.append((0.05, gap_score, "Revenue Gap", f"${gap:.0f}M spread top-to-bottom"))
+            pc.append((0.05, gap_score, "Revenue Gap", f"${gap:z.0f}M spread top-to-bottom"))
         else:
             pc.append((0.05, 0.70, "Revenue Gap", "Insufficient data"))
 
@@ -2102,8 +2102,8 @@ class League:
                 if sm_apps == 0:
                     sm_label = "Small-market teams shut out of playoffs"
                 else:
-                    sm_label = (f"{actual_rate:.0%} of playoff spots "
-                                f"({expected_rate:.0%} expected)")
+                    sm_label = (f"{actual_rate:z.0%} of playoff spots "
+                                f"({expected_rate:z.0%} expected)")
                 pc.append((0.05, sm_score, "Small Markets", sm_label))
             else:
                 pc.append((0.05, 0.50, "Small Markets", "Insufficient data"))
@@ -2326,13 +2326,13 @@ class League:
             avail  = played / max(1, total)
             avail_score = avail
             if avail < 0.65:
-                avail_label = f"Star availability critically low ({avail:.0%}) — injuries dragging product"
+                avail_label = f"Star availability critically low ({avail:z.0%}) — injuries dragging product"
             elif avail < 0.80:
-                avail_label = f"Star availability low ({avail:.0%}) — injury concerns"
+                avail_label = f"Star availability low ({avail:z.0%}) — injury concerns"
             elif avail < 0.92:
-                avail_label = f"Moderate star absences ({1 - avail:.0%} of games missed)"
+                avail_label = f"Moderate star absences ({1 - avail:z.0%} of games missed)"
             else:
-                avail_label = f"Stars on the court ({avail:.0%} availability)"
+                avail_label = f"Stars on the court ({avail:z.0%} availability)"
             ec.append((0.20, avail_score, "Star Availability", avail_label))
         else:
             ec.append((0.20, 0.70, "Star Availability", "No data"))
@@ -2348,11 +2348,11 @@ class League:
         else:
             pf_score = max(0.20, 0.60 - (pf - 0.60) / 0.40 * 0.40)
         if pf > 0.55:
-            pf_label = f"Playoff rate {pf:.0%} — regular season stakes low (too inclusive)"
+            pf_label = f"Playoff rate {pf:z.0%} — regular season stakes low (too inclusive)"
         elif pf < 0.28:
-            pf_label = f"Playoff rate {pf:.0%} — very exclusive, many markets shut out"
+            pf_label = f"Playoff rate {pf:z.0%} — very exclusive, many markets shut out"
         else:
-            pf_label = f"Playoff rate {pf:.0%} — regular season meaningful"
+            pf_label = f"Playoff rate {pf:z.0%} — regular season meaningful"
         ec.append((0.10, pf_score, "Playoff Stakes", pf_label))
 
         # 5. Style diversity — variance in team style_3pt (Moderate 0.10)
@@ -2364,9 +2364,9 @@ class League:
             if std_s < 0.03:
                 div_label = "Homogeneous play styles — every team looks the same"
             elif std_s < 0.06:
-                div_label = f"Some style variety (3pt spread: ±{std_s:.0%})"
+                div_label = f"Some style variety (3pt spread: ±{std_s:z.0%})"
             else:
-                div_label = f"Diverse play styles — good range of identities (±{std_s:.0%})"
+                div_label = f"Diverse play styles — good range of identities (±{std_s:z.0%})"
             ec.append((0.10, diversity_score, "Style Diversity", div_label))
         else:
             ec.append((0.10, 0.60, "Style Diversity", "Insufficient data"))
@@ -2381,9 +2381,9 @@ class League:
             if std_wp < 0.12:
                 comp_label = "Highly competitive regular season — tight race top to bottom"
             elif std_wp < 0.17:
-                comp_label = f"Competitive regular season (win% spread ±{std_wp:.2f})"
+                comp_label = f"Competitive regular season (win% spread ±{std_wp:z.2f})"
             else:
-                comp_label = f"Uncompetitive regular season — clear haves and have-nots (±{std_wp:.2f})"
+                comp_label = f"Uncompetitive regular season — clear haves and have-nots (±{std_wp:z.2f})"
             ec.append((0.05, comp_score, "Competitiveness", comp_label))
         else:
             ec.append((0.05, 0.60, "Competitiveness", "Too early to measure"))
@@ -2686,7 +2686,7 @@ class League:
             if rival.season_records:
                 rival.season_records[-1].strength_delta += delta
             return cost, 0.0, (
-                f"Talent war launched. ${cost:.0f}M spent locking up key free agents. "
+                f"Talent war launched. ${cost:z.0f}M spent locking up key free agents. "
                 f"The {rival.short_name} loses ground."
             )
 
@@ -2711,7 +2711,7 @@ class League:
             absorbed = self._absorb_rival_teams(season_num, n_target, pick_nickname=pick_nickname)
             absorbed_str = ", ".join(absorbed) if absorbed else "no available markets"
             summary = (
-                f"Merger terms agreed. ${cost:.0f}M paid to dissolve the {rival_name}. "
+                f"Merger terms agreed. ${cost:z.0f}M paid to dissolve the {rival_name}. "
                 f"{len(absorbed)} franchise{'s' if len(absorbed) != 1 else ''} joining next season: "
                 + absorbed_str + "."
             )
@@ -2987,14 +2987,14 @@ class League:
 
             if not rival.teams:
                 self._resolve_rival(season_num, resolution="win_back")
-                summary = (f"All defecting owners agreed to return. ${cost:.0f}M spent. "
+                summary = (f"All defecting owners agreed to return. ${cost:z.0f}M spent. "
                            f"The {rival.name} has dissolved.")
             elif returned_teams:
                 rival.strength = max(0.0, rival.strength - 0.15)
-                summary = (f"{len(returned_teams)} franchise(s) returned. ${cost:.0f}M spent. "
+                summary = (f"{len(returned_teams)} franchise(s) returned. ${cost:z.0f}M spent. "
                            f"{len(still_out)} still operating under {rival.short_name}.")
             else:
-                summary = (f"Negotiations failed — no teams returned. ${cost:.0f}M wasted. "
+                summary = (f"Negotiations failed — no teams returned. ${cost:z.0f}M wasted. "
                            f"The {rival.short_name} remains intact.")
 
             return cost, legit, summary
@@ -3187,7 +3187,7 @@ class League:
             self._last_rival_c_resolved = season_num
             return 0.0, legit, (
                 f"CBA concessions accepted. Players return to their teams. "
-                f"Legitimacy cost: {legit:.0%}."
+                f"Legitimacy cost: {legit:z.0%}."
             )
 
         elif action == "partial":

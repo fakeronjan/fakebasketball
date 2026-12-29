@@ -145,7 +145,7 @@ def pop_bar(value: float, width: int = 20) -> str:
     filled = round(value * width)
     bar = "█" * filled + "░" * (width - filled)
     color = GREEN if value >= 0.55 else (RED if value < 0.42 else CYAN)
-    return f"{color}{bar}{RESET} {value:.0%}"
+    return f"{color}{bar}{RESET} {value:z.0%}"
 
 def trend(old: float, new: float) -> str:
     if new > old + 0.005: return f"{GREEN}▲{RESET}"
@@ -176,7 +176,7 @@ def _wl(w: int, l: int) -> str:
     """Inline W–L (pct%) string."""
     total = w + l
     pct = w / total if total else 0
-    return f"{w}–{l} ({pct:.0%})"
+    return f"{w}–{l} ({pct:z.0%})"
 
 def _fmr_tag(team) -> str:
     """Returns ' (fmr. City)' if team has relocated, else ''."""
@@ -218,7 +218,7 @@ def _pop_fan_display(team, width: int = 12) -> str:
     filled = round(pop * width)
     bar    = "█" * filled + "░" * (width - filled)
     color  = GREEN if pop >= 0.55 else (RED if pop < 0.30 else CYAN)
-    return f"{color}{bar}{RESET} {pop:.0%}  {MUTED}{fans:.1f}M{RESET}"
+    return f"{color}{bar}{RESET} {pop:z.0%}  {MUTED}{fans:z.1f}M{RESET}"
 
 def _show_risk_reward(cost: str, risk: str, reward: str, note: str = "") -> None:
     """Print a compact cost/risk/reward panel at the top of a decision screen."""
@@ -718,7 +718,7 @@ class CommissionerGame:
         print(f"\n  {GREEN}League ready.{RESET}  8 teams  ·  {_games_per_pair(n) * (n - 1)}-game season  "
               f"·  {_playoff_count(n)}-team playoffs  ·  Best-of-7\n")
         for f in selected:
-            print(f"  {CYAN}{f.name}{RESET}  {MUTED}({f.city}  {f.effective_metro:.0f}M market){RESET}")
+            print(f"  {CYAN}{f.name}{RESET}  {MUTED}({f.city}  {f.effective_metro:z.0f}M market){RESET}")
         press_enter("\nPress Enter to meet your founding franchises...")
         self._show_founding_teams()
         press_enter("Press Enter to tip off Season 1...")
@@ -790,12 +790,12 @@ class CommissionerGame:
             right_col = list(enumerate(all_primaries[half:], half + 1))
             col_w = 26
             for (li, lf), rc in zip(left_col, right_col + [(None, None)]):
-                lm  = f"{lf.effective_metro:>4.0f}M"
+                lm  = f"{lf.effective_metro:>z4.0f}M"
                 lst = f"{GOLD}★{RESET}" if lf.city in all_secondaries else " "
                 left  = f"  {li:>2}. {lf.city:<{col_w}} {lm} {lst}"
                 if rc[0] is not None:
                     ri, rf = rc
-                    rm  = f"{rf.effective_metro:>4.0f}M"
+                    rm  = f"{rf.effective_metro:>z4.0f}M"
                     rst = f"{GOLD}★{RESET}" if rf.city in all_secondaries else " "
                     right = f"   {ri:>2}. {rf.city:<{col_w}} {rm} {rst}"
                 else:
@@ -835,7 +835,7 @@ class CommissionerGame:
             divider()
             for i, f in enumerate(cotenant_eligible, 1):
                 pull = f.effective_metro * 0.5
-                print(f"  {CYAN}[{i}]{RESET} {f.city:<28} {MUTED}~{pull:.1f}M{RESET}")
+                print(f"  {CYAN}[{i}]{RESET} {f.city:<28} {MUTED}~{pull:z.1f}M{RESET}")
             print(f"""
   {MUTED}Trade-off: both teams launch with split popularity — 50/50,
   since neither has history in this league yet. Market pull targets
@@ -860,7 +860,7 @@ class CommissionerGame:
         print(f"\n  {GREEN}Selected {len(selected)} founding markets:{RESET}")
         for f in selected:
             tag = f"  {GOLD}(co-tenant){RESET}" if f.secondary else ""
-            print(f"  • {f.city}  {MUTED}(market {f.effective_metro:.1f}){RESET}{tag}")
+            print(f"  • {f.city}  {MUTED}(market {f.effective_metro:z.1f}){RESET}{tag}")
         press_enter()
         return selected
 
@@ -959,17 +959,17 @@ class CommissionerGame:
             spread = hi - lo
             color  = CYAN if spread < 18 else (GOLD if spread < 25 else RED)
             bar    = "█" * round(spread / 2)
-            print(f"  {name:<18} {color}ORtg/DRtg {lo:.0f}–{hi:.0f}{RESET}  "
+            print(f"  {name:<18} {color}ORtg/DRtg {lo:z.0f}–{hi:z.0f}{RESET}  "
                   f"[{MUTED}{bar:<16}{RESET}]  {MUTED}{desc}{RESET}")
         print()
 
-        options = [f"{name}  {MUTED}(ORtg/DRtg range {lo:.0f}–{hi:.0f}){RESET}"
+        options = [f"{name}  {MUTED}(ORtg/DRtg range {lo:z.0f}–{hi:z.0f}){RESET}"
                    for name, _, lo, hi, sigma in PRESETS]
         choice = choose(options, "Select a variance preset:", default=1)
 
         name, desc, lo, hi, sigma = PRESETS[choice]
 
-        print(f"\n  {GREEN}Set:{RESET} {name}  ORtg/DRtg range {lo:.0f}–{hi:.0f}")
+        print(f"\n  {GREEN}Set:{RESET} {name}  ORtg/DRtg range {lo:z.0f}–{hi:z.0f}")
         press_enter()
 
         return dict(
@@ -1041,7 +1041,7 @@ class CommissionerGame:
         for n in bracket_options:
             pct = n / n_teams * 100
             rounds = {4: "2 rounds", 8: "3 rounds", 16: "4 rounds"}.get(n, f"? rounds")
-            labels.append(f"{n} teams  {MUTED}(top {pct:.0f}% of league · {rounds}){RESET}")
+            labels.append(f"{n} teams  {MUTED}(top {pct:z.0f}% of league · {rounds}){RESET}")
         bracket_default = next(
             (i for i, n in enumerate(bracket_options) if n == auto_bracket),
             len(bracket_options) - 1,
@@ -1087,11 +1087,11 @@ class CommissionerGame:
                 pd_str = _pop_fan_display(t, 12)
 
                 print(f"\n  {BOLD}{t.name}{RESET}")
-                print(f"  {MUTED}ORtg {t.ortg:.1f}  DRtg {t.drtg:.1f}  "
-                      f"Net {net_c}{net:+.1f}{RESET}  "
-                      f"Pace {t.pace:.0f}  3pt {t.style_3pt:.0%}  "
+                print(f"  {MUTED}ORtg {t.ortg:z.1f}  DRtg {t.drtg:z.1f}  "
+                      f"Net {net_c}{net:+z.1f}{RESET}  "
+                      f"Pace {t.pace:z.0f}  3pt {t.style_3pt:z.0%}  "
                       f"Popularity {pd_str}  "
-                      f"Chem {chem_c}{chem:.2f}{RESET}")
+                      f"Chem {chem_c}{chem:z.2f}{RESET}")
 
                 if t.owner:
                     o = t.owner
@@ -1103,7 +1103,7 @@ class CommissionerGame:
                           f"{mot_c}{o.motivation_label()}{RESET}  "
                           f"{pers_c}{o.personality}{RESET}  "
                           f"{loy_c}{o.loyalty.replace('_', ' ')}{RESET}  "
-                          f"{MUTED}competence {o.competence:.0%}{RESET}")
+                          f"{MUTED}competence {o.competence:z.0%}{RESET}")
 
                 if t.coach:
                     from coach import ARCHETYPE_LABELS
@@ -1116,7 +1116,7 @@ class CommissionerGame:
                     fp_note   = f"  {MUTED}ex-player{RESET}" if c.former_player else ""
                     print(f"  {MUTED}Coach:{RESET} {c.name}  "
                           f"{CYAN}{arch_lbl}{RESET}  "
-                          f"{MUTED}{flex_lbl} · {hor_lbl} · rating {c.rating:.0%}{fp_note}{RESET}")
+                          f"{MUTED}{flex_lbl} · {hor_lbl} · rating {c.rating:z.0%}{fp_note}{RESET}")
 
                 print(f"  {MUTED}{'─' * 80}{RESET}")
                 print(f"  {'Slot':<9} {'Name':<{_PW(22)}} {'Pos':<5} {'Age':>3}  "
@@ -1133,7 +1133,7 @@ class CommissionerGame:
                         print(f"  {MUTED}{slot_lbl:<9}{RESET}"
                               f"{tc}{player.name:<{_PW(22)}}{RESET}"
                               f" {player.position:<5} {player.age:>3}"
-                              f"  {player.ortg_contrib:>+5.1f}  {player.drtg_contrib:>+5.1f}"
+                              f"  {player.ortg_contrib:>+z5.1f}  {player.drtg_contrib:>+z5.1f}"
                               f"  {player.preferred_zone:<6}"
                               f"  {tc}{player.ceiling_tier:<7}{RESET}"
                               f"  {happiness_emoji(player.happiness):<4}"
@@ -1411,30 +1411,30 @@ class CommissionerGame:
             # Record column — highlight best/worst
             if team is best_record:
                 rec_str = f"{GREEN}{BOLD}{record:>{rec_w}}{RESET}"
-                pct_str = f"{GREEN}{BOLD}{win_pct:.0%}{RESET}"
+                pct_str = f"{GREEN}{BOLD}{win_pct:z.0%}{RESET}"
             elif team is worst_record:
                 rec_str = f"{RED}{record:>{rec_w}}{RESET}"
-                pct_str = f"{RED}{win_pct:.0%}{RESET}"
+                pct_str = f"{RED}{win_pct:z.0%}{RESET}"
             else:
                 rec_str = f"{record:>{rec_w}}"
-                pct_str = f"{MUTED}{win_pct:.0%}{RESET}"
+                pct_str = f"{MUTED}{win_pct:z.0%}{RESET}"
 
             # PS/G — highlight top offense
-            ppg_c  = (f"{GREEN}{BOLD}{ppg:>5.1f}{RESET}" if team is ppg_leader
-                      else f"{ppg:>5.1f}")
+            ppg_c  = (f"{GREEN}{BOLD}{ppg:>z5.1f}{RESET}" if team is ppg_leader
+                      else f"{ppg:>z5.1f}")
             # PA/G — highlight top defense (fewest allowed)
-            papg_c = (f"{GREEN}{BOLD}{papg:>5.1f}{RESET}" if team is def_leader
-                      else f"{papg:>5.1f}")
+            papg_c = (f"{GREEN}{BOLD}{papg:>z5.1f}{RESET}" if team is def_leader
+                      else f"{papg:>z5.1f}")
             # Diff — highlight best margin; positive/negative otherwise
             if team is diff_leader:
-                diff_str = f"{GOLD}{BOLD}{diff:>+5.1f}{RESET}"
+                diff_str = f"{GOLD}{BOLD}{diff:>+z5.1f}{RESET}"
             else:
                 diff_c   = GREEN if diff > 0 else (RED if diff < 0 else MUTED)
-                diff_str = f"{diff_c}{diff:>+5.1f}{RESET}"
+                diff_str = f"{diff_c}{diff:>+z5.1f}{RESET}"
 
             # Bold name for playoff teams, muted for non-playoff
             name_str = f"{BOLD}{padded}{RESET}" if rank <= n_playoff else f"{MUTED}{padded}{RESET}"
-            scorer_str = f"{MUTED}{scorer_name} {scorer_ppg:.1f}{RESET}"
+            scorer_str = f"{MUTED}{scorer_name} {scorer_ppg:z.1f}{RESET}"
 
             print(f"  {rank:>2}. {name_str} {rec_str}  {pct_str:>4}  "
                   f"{ppg_c}  {papg_c}  {diff_str}  {scorer_str}")
@@ -1463,11 +1463,11 @@ class CommissionerGame:
                     parts.append(f"{tc}{p.name}{RESET}  {MUTED}{val}  {tname}{RESET}")
                 print(f"  {GOLD}{label:<6}{RESET}  " + "   ".join(parts))
 
-            _leader_row("PPG",  lambda s: s.ppg,                         "{:.1f}")
-            _leader_row("RPG",  lambda s: s.rpg,                         "{:.1f}")
-            _leader_row("SPG",  lambda s: s.spg,                         "{:.1f}")
-            _leader_row("BPG",  lambda s: s.bpg,                         "{:.1f}")
-            _leader_row("3P/G", lambda s: s.fgm_3 / (s.games or 1),     "{:.1f}")
+            _leader_row("PPG",  lambda s: s.ppg,                         "{:z.1f}")
+            _leader_row("RPG",  lambda s: s.rpg,                         "{:z.1f}")
+            _leader_row("SPG",  lambda s: s.spg,                         "{:z.1f}")
+            _leader_row("BPG",  lambda s: s.bpg,                         "{:z.1f}")
+            _leader_row("3P/G", lambda s: s.fgm_3 / (s.games or 1),     "{:z.1f}")
 
         press_enter("Press Enter to see injury report...")
 
@@ -1500,7 +1500,7 @@ class CommissionerGame:
                       f" {MUTED}{slot_lbl:<8}{RESET}"
                       f" {RED}{gm:>5} gms{RESET}"
                       f"  {dur_c}{durability_label(p.durability):<7}{RESET}"
-                      f"  {fat_c}🔋 {nrg:>3.0f}%{RESET}")
+                      f"  {fat_c}🔋 {nrg:>z3.0f}%{RESET}")
         else:
             print(f"\n  {GREEN}No significant injuries this season.{RESET}")
 
@@ -1531,7 +1531,7 @@ class CommissionerGame:
                           GOLD  if flbl == "Cool" else MUTED)
                 print(f"  {p.name:<{_PW(22)}} {MUTED}{tname:<{_NW(20)}}{RESET}"
                       f" {MUTED}{slot_lbl:<8}{RESET}"
-                      f"  {fat_c}🔋 {nrg:>3.0f}%{RESET}"
+                      f"  {fat_c}🔋 {nrg:>z3.0f}%{RESET}"
                       f"  {dur_c}{durability_label(p.durability):<7}{RESET}"
                       f"  {form_c}{flbl:<4}{RESET}")
 
@@ -1623,14 +1623,14 @@ class CommissionerGame:
             tc  = GOLD if p.ceiling_tier == TIER_ELITE else (CYAN if p.ceiling_tier == TIER_HIGH else "")
             ps  = season.player_stats.get(p.player_id)
             if ps and ps.games > 0:
-                stat_str = (f"{ps.ppg:>5.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG")
+                stat_str = (f"{ps.ppg:>z5.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG")
             else:
-                stat_str = (f"ORtg {p.ortg_contrib:>+.1f}  DRtg {p.drtg_contrib:>+.1f}     ")
+                stat_str = (f"ORtg {p.ortg_contrib:>+z.1f}  DRtg {p.drtg_contrib:>+z.1f}     ")
             gm     = ps.games_missed if ps else 0
             miss_s = f"  {RED}[{gm} missed]{RESET}" if gm >= 5 else ("  " if gm == 0 else f"  {MUTED}[{gm} missed]{RESET}")
             nrg    = (1 - p.fatigue) * 100
             fat_c  = RED if nrg < 60 else (GOLD if nrg < 80 else MUTED)
-            fat_s  = f"{fat_c}🔋 {nrg:>3.0f}%{RESET}"
+            fat_s  = f"{fat_c}🔋 {nrg:>z3.0f}%{RESET}"
             flbl   = form_label(p.form)
             form_c = (GREEN if flbl == "Hot" else
                       RED   if flbl == "Cold" else
@@ -1652,7 +1652,7 @@ class CommissionerGame:
             hot_s     = f"  {RED}🔥 hot seat{RESET}" if c.hot_seat else ""
             fp_s      = f"  {MUTED}ex-player{RESET}" if c.former_player else ""
             return (f"{indent}📋  {CYAN}{c.name:<{_CW(22)}}{RESET}  "
-                    f"{arch:<22}  {net_c}{net_delta:>+.1f} net{RESET}{coy_s}{hot_s}{fp_s}")
+                    f"{arch:<22}  {net_c}{net_delta:>+z.1f} net{RESET}{coy_s}{hot_s}{fp_s}")
 
         def _team_block(t: Team, seed_idx: int, indent: str) -> None:
             """Print all rows for one team in the matchup block."""
@@ -1666,9 +1666,9 @@ class CommissionerGame:
             champ_s = f"  {GOLD}🏆 {t.championships}×{RESET}" if t.championships else ""
             # stats line
             print(f"{indent}{BOLD}{fname}{RESET}{champ_s}")
-            print(f"{indent}  {rw}–{rl}   ORtg {o:.0f}  DRtg {d:.0f}  "
-                  f"{mar_c}{margin:>+.1f} margin{RESET}  "
-                  f"{MUTED}Pop {t.popularity:.0%}{RESET}")
+            print(f"{indent}  {rw}–{rl}   ORtg {o:z.0f}  DRtg {d:z.0f}  "
+                  f"{mar_c}{margin:>+z.1f} margin{RESET}  "
+                  f"{MUTED}Pop {t.popularity:z.0%}{RESET}")
             # 3 players
             for slot_idx in range(3):
                 print(_player_row(t, slot_idx, indent + "  "))
@@ -1680,7 +1680,7 @@ class CommissionerGame:
             header(f"PLAYOFFS  —  {rname}", f"Season {sn}  ·  Legitimacy: "
                    + (GREEN if league.legitimacy >= 0.8 else
                       (GOLD if league.legitimacy >= 0.5 else RED))
-                   + f"{league.legitimacy:.0%}" + RESET
+                   + f"{league.legitimacy:z.0%}" + RESET
                    + (f"  {MUTED}({n_done} intervention{'s' if n_done!=1 else ''} this season){RESET}"
                       if n_done > 0 else ""))
 
@@ -1796,13 +1796,13 @@ class CommissionerGame:
                 tags  = _tags(t)
                 print(f"\n  {CYAN}{label}{RESET}  {BOLD}{tname}{RESET}{champ_str}")
                 print(f"       Seed {seed_idx}  ·  Record {rw}–{rl}"
-                      f"  ·  Net {net_c}{net:>+.1f}{RESET}"
-                      f"  ·  ORtg {o1 if t is s1 else o2:.0f}"
-                      f"  DRtg {d1 if t is s1 else d2:.0f}"
-                      f"  Pace {p1 if t is s1 else p2:.0f}")
-                print(f"       Popularity {t.popularity:.0%}"
-                      f"  ·  Fans {fb:.1f}M"
-                      f"  ·  Market {t.franchise.effective_metro:.1f}M")
+                      f"  ·  Net {net_c}{net:>+z.1f}{RESET}"
+                      f"  ·  ORtg {o1 if t is s1 else o2:z.0f}"
+                      f"  DRtg {d1 if t is s1 else d2:z.0f}"
+                      f"  Pace {p1 if t is s1 else p2:z.0f}")
+                print(f"       Popularity {t.popularity:z.0%}"
+                      f"  ·  Fans {fb:z.1f}M"
+                      f"  ·  Market {t.franchise.effective_metro:z.1f}M")
                 if tags:
                     print(f"       {tags}")
                 # Roster (Star + Co-Star)
@@ -1815,20 +1815,20 @@ class CommissionerGame:
                                  else GOLD if player.motivation == MOT_MARKET else CYAN)
                         ps = season.player_stats.get(player.player_id)
                         if ps and ps.games > 0:
-                            stat_str = (f"  {ps.ppg:>5.1f} PPG"
-                                        f"  {ps.rpg:.1f} RPG"
-                                        f"  {ps.spg:.1f} SPG"
-                                        f"  {ps.bpg:.1f} BPG")
+                            stat_str = (f"  {ps.ppg:>z5.1f} PPG"
+                                        f"  {ps.rpg:z.1f} RPG"
+                                        f"  {ps.spg:z.1f} SPG"
+                                        f"  {ps.bpg:z.1f} BPG")
                         else:
-                            stat_str = (f"  ORtg {player.ortg_contrib:>+5.1f}"
-                                        f"  DRtg {player.drtg_contrib:>+5.1f}")
+                            stat_str = (f"  ORtg {player.ortg_contrib:>+z5.1f}"
+                                        f"  DRtg {player.drtg_contrib:>+z5.1f}")
                         gm = ps.games_missed if ps else 0
                         gm_str = (f"  {RED}{gm} missed{RESET}" if gm >= 5
                                   else f"  {MUTED}{gm} missed{RESET}" if gm > 0
                                   else "")
                         _nrg = (1 - player.fatigue) * 100
                         fat_c = RED if _nrg < 60 else (GOLD if _nrg < 80 else MUTED)
-                        fat_str = f"  {fat_c}🔋 {_nrg:>3.0f}%{RESET}"
+                        fat_str = f"  {fat_c}🔋 {_nrg:>z3.0f}%{RESET}"
                         print(f"       {MUTED}{lbl:<9}{RESET}"
                               f"{happiness_emoji(player.happiness)} {tc}{player.name:<{_PW(22)}}{RESET}"
                               f"  {player.position:<5} {player.age:>2}"
@@ -1857,11 +1857,11 @@ class CommissionerGame:
             r_cost = RIG_BASE   * mult
             legit_after_n = max(0.0, legit - n_cost)
             legit_after_r = max(0.0, legit - r_cost)
-            print(f"  {MUTED}Intervention #{n_done+1} this season  —  cost multiplier {mult:.1f}×{RESET}")
-            print(f"  {GOLD}Nudge{RESET}  small edge (+{NUDGE_BONUS:.0%} p_score/poss)  "
-                  f"{RED}−{n_cost:.0%} legitimacy{RESET}  → {legit_after_n:.0%}")
-            print(f"  {RED}Rig  {RESET}  strong edge (+{RIG_BONUS:.0%} p_score/poss)  "
-                  f"{RED}−{r_cost:.0%} legitimacy{RESET}  → {legit_after_r:.0%}")
+            print(f"  {MUTED}Intervention #{n_done+1} this season  —  cost multiplier {mult:z.1f}×{RESET}")
+            print(f"  {GOLD}Nudge{RESET}  small edge (+{NUDGE_BONUS:z.0%} p_score/poss)  "
+                  f"{RED}−{n_cost:z.0%} legitimacy{RESET}  → {legit_after_n:z.0%}")
+            print(f"  {RED}Rig  {RESET}  strong edge (+{RIG_BONUS:z.0%} p_score/poss)  "
+                  f"{RED}−{r_cost:z.0%} legitimacy{RESET}  → {legit_after_r:z.0%}")
             if legit < 0.4:
                 print(f"\n  {RED}⚠  Legitimacy is dangerously low — further interventions risk a scandal.{RESET}")
             print()
@@ -1877,8 +1877,8 @@ class CommissionerGame:
 
             favored = s1 if fav_choice == 0 else s2
             type_choice = choose(
-                [f"{GOLD}Nudge{RESET}  +{NUDGE_BONUS:.0%} p_score  {RED}−{n_cost:.0%} legit{RESET}",
-                 f"{RED}Rig  {RESET}  +{RIG_BONUS:.0%} p_score  {RED}−{r_cost:.0%} legit{RESET}",
+                [f"{GOLD}Nudge{RESET}  +{NUDGE_BONUS:z.0%} p_score  {RED}−{n_cost:z.0%} legit{RESET}",
+                 f"{RED}Rig  {RESET}  +{RIG_BONUS:z.0%} p_score  {RED}−{r_cost:z.0%} legit{RESET}",
                  f"{MUTED}Cancel{RESET}"],
                 "Intervention level?", default=0,
             )
@@ -2005,8 +2005,8 @@ class CommissionerGame:
             if season.finals_mvp:
                 fmvp = season.finals_mvp
                 fs   = season.player_stats.get(fmvp.player_id)
-                stat_str = (f"{fs.ppg:.1f} PPG  {fs.rpg:.1f} RPG  {fs.spg:.1f} SPG  {fs.bpg:.1f} BPG"
-                            if fs else f"ORtg {fmvp.ortg_contrib:>+.1f}")
+                stat_str = (f"{fs.ppg:z.1f} PPG  {fs.rpg:z.1f} RPG  {fs.spg:z.1f} SPG  {fs.bpg:z.1f} BPG"
+                            if fs else f"ORtg {fmvp.ortg_contrib:>+z.1f}")
                 tc = GOLD if fmvp.peak_overall >= 14 else CYAN
                 print(f"     {GOLD}Finals MVP:{RESET}  "
                       f"{happiness_emoji(fmvp.happiness)} {tc}{fmvp.name}{RESET}  "
@@ -2037,7 +2037,7 @@ class CommissionerGame:
 
         header(
             self.league_name,
-            f"Season {sn}  ·  {n_teams} teams  ·  League Popularity: {lp:.0%} {trend(lp_prev, lp)}"
+            f"Season {sn}  ·  {n_teams} teams  ·  League Popularity: {lp:z.0%} {trend(lp_prev, lp)}"
         )
 
         # Champion callout
@@ -2093,8 +2093,8 @@ class CommissionerGame:
                 result_str = f"{MUTED}—{RESET}"
 
             seed_str = f"{CYAN}({rank}){RESET}" if rank <= n_playoff else "    "
-            print(f"  {rank:>2}. {name_str}  {record:<13} {ppg:>5.1f}  {papg:>5.1f}  "
-                  f"{diff_c}{diff:>+5.1f}{RESET}  {seed_str} {result_str}")
+            print(f"  {rank:>2}. {name_str}  {record:<13} {ppg:>z5.1f}  {papg:>z5.1f}  "
+                  f"{diff_c}{diff:>+z5.1f}{RESET}  {seed_str} {result_str}")
 
         # Playoff bracket recap — with seeds on every line
         if season.playoff_rounds:
@@ -2198,41 +2198,41 @@ class CommissionerGame:
 
                 if lbl == "DPOY":
                     if ps and ps.games > 0:
-                        stat_str = f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG"
+                        stat_str = f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG"
                     else:
-                        stat_str = f"DRtg attr {p.drtg_contrib:>+.1f}"
+                        stat_str = f"DRtg attr {p.drtg_contrib:>+z.1f}"
                 elif lbl == "MIP":
                     ppg_sign = "+" if season.mip_ppg_delta >= 0 else ""
                     if ps and ps.games > 0:
-                        stat_str = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  "
-                                    f"{ps.spg:.1f} SPG  {ps.bpg:.1f} BPG  "
-                                    f"({ppg_sign}{season.mip_ppg_delta:.1f} PPG)")
+                        stat_str = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  "
+                                    f"{ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG  "
+                                    f"({ppg_sign}{season.mip_ppg_delta:z.1f} PPG)")
                     else:
-                        stat_str = f"({ppg_sign}{season.mip_ppg_delta:.1f} PPG)"
+                        stat_str = f"({ppg_sign}{season.mip_ppg_delta:z.1f} PPG)"
                 elif lbl == "ROY":
                     if ps and ps.games > 0:
-                        stat_str = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  "
-                                    f"{ps.spg:.1f} SPG  {ps.bpg:.1f} BPG  (rookie season)")
+                        stat_str = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  "
+                                    f"{ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG  (rookie season)")
                     else:
-                        stat_str = f"ORtg {p.ortg_contrib:>+.1f}  (rookie season)"
+                        stat_str = f"ORtg {p.ortg_contrib:>+z.1f}  (rookie season)"
                 elif lbl == "Finals MVP":
-                    stat_str = (f"{season.finals_mvp_ppg:.1f} PPG  "
-                                f"{season.finals_mvp_rpg:.1f} RPG  "
-                                f"{season.finals_mvp_spg:.1f} SPG  "
-                                f"{season.finals_mvp_bpg:.1f} BPG  (Finals only)")
+                    stat_str = (f"{season.finals_mvp_ppg:z.1f} PPG  "
+                                f"{season.finals_mvp_rpg:z.1f} RPG  "
+                                f"{season.finals_mvp_spg:z.1f} SPG  "
+                                f"{season.finals_mvp_bpg:z.1f} BPG  (Finals only)")
                 elif lbl == "MVP":
                     seed = standings.index(t) + 1 if t in standings else "?"
                     if ps and ps.games > 0:
-                        stat_str = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  "
-                                    f"{ps.spg:.1f} SPG  {ps.bpg:.1f} BPG  ({seed}) seed")
+                        stat_str = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  "
+                                    f"{ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG  ({seed}) seed")
                     else:
-                        stat_str = f"ORtg {p.ortg_contrib:>+.1f}  ({seed}) seed"
+                        stat_str = f"ORtg {p.ortg_contrib:>+z.1f}  ({seed}) seed"
                 else:  # OPOY
                     if ps and ps.games > 0:
-                        stat_str = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  "
-                                    f"{ps.spg:.1f} SPG  {ps.bpg:.1f} BPG")
+                        stat_str = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  "
+                                    f"{ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG")
                     else:
-                        stat_str = f"ORtg {p.ortg_contrib:>+.1f}"
+                        stat_str = f"ORtg {p.ortg_contrib:>+z.1f}"
 
                 badge = _award_badge(lbl, p.player_id)
                 print(f"  {emoji} {GOLD}{lbl:<12}{RESET} "
@@ -2246,9 +2246,9 @@ class CommissionerGame:
                 ctname   = season.coy_team.franchise_at(sn).name if season.coy_team else "—"
                 arch_lbl = ARCHETYPE_LABELS.get(coy.archetype, coy.archetype)
                 fp_note  = f"  {MUTED}(former player){RESET}" if coy.former_player else ""
-                coy_metric = (f"{season.coy_delta:>+.1f} net rtg  {MUTED}(best in league){RESET}"
+                coy_metric = (f"{season.coy_delta:>+z.1f} net rtg  {MUTED}(best in league){RESET}"
                               if season.coy_first_season
-                              else f"{season.coy_delta:>+.1f} net rtg improvement")
+                              else f"{season.coy_delta:>+z.1f} net rtg improvement")
                 coy_badge = _award_badge("COY", coy.coach_id)
                 print(f"  📋 {GOLD}{'Coach of Yr':<12}{RESET} "
                       f"{CYAN}{BOLD}{coy.name:<{_CW(22)}}{RESET}  "
@@ -2284,7 +2284,7 @@ class CommissionerGame:
             for rank, (p, t) in enumerate(mvp_pool[1:3], 2):
                 ps = season.player_stats.get(p.player_id)
                 seed = standings.index(t) + 1 if t in standings else "?"
-                stat = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG  ({seed}) seed"
+                stat = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG  ({seed}) seed"
                         if ps else "")
                 tc = GOLD if p.peak_overall >= 14 else CYAN
                 lines.append(f"  {'MVP' if rank==2 else '':<16} {rank}. {tc}{p.name:<{_PW(22)}}{RESET}  "
@@ -2294,7 +2294,7 @@ class CommissionerGame:
             opoy_pool = sorted(pool, key=lambda pt: _ppg(pt[0]), reverse=True)
             for rank, (p, t) in enumerate(opoy_pool[1:3], 2):
                 ps = season.player_stats.get(p.player_id)
-                stat = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG"
+                stat = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG"
                         if ps else "")
                 tc = GOLD if p.peak_overall >= 14 else CYAN
                 lines.append(f"  {'OPOY' if rank==2 else '':<16} {rank}. {tc}{p.name:<{_PW(22)}}{RESET}  "
@@ -2307,7 +2307,7 @@ class CommissionerGame:
             )
             for rank, (p, t) in enumerate(dpoy_pool[1:3], 2):
                 ps = season.player_stats.get(p.player_id)
-                stat = (f"{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG"
+                stat = (f"{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG"
                         if (ps and ps.games > 0) else "")
                 tc = GOLD if p.peak_overall >= 14 else CYAN
                 lines.append(f"  {'DPOY' if rank==2 else '':<16} {rank}. {tc}{p.name:<{_PW(22)}}{RESET}  "
@@ -2342,8 +2342,8 @@ class CommissionerGame:
         # ── League-wide summary row ───────────────────────────────────────────
         print()
         print(f"  League Popularity  {pop_bar(lp, 16)}  {trend(lp_prev, lp)}"
-              f"  {MUTED}total fans {CYAN}{total_fans:.1f}M{RESET}"
-              f"  {MUTED}Era: {era_label(league.league_meta)}  ·  Avg {avg_ppg:.1f} pts/game{RESET}")
+              f"  {MUTED}total fans {CYAN}{total_fans:z.1f}M{RESET}"
+              f"  {MUTED}Era: {era_label(league.league_meta)}  ·  Avg {avg_ppg:z.1f} pts/game{RESET}")
         if season.meta_shock:
             print(f"  {RED}{BOLD}  Rule change shock fired this season!{RESET}")
 
@@ -2380,11 +2380,11 @@ class CommissionerGame:
             filled = round(pop * BAR_W)
             bar_c  = GREEN if pop >= 0.55 else (RED if pop < 0.30 else CYAN)
             bar    = f"{bar_c}{'█' * filled}{'░' * (BAR_W - filled)}{RESET}"
-            pop_pct = f"{pop:.0%}"          # e.g. "63%"
-            fans_s  = f"{MUTED}{fans:.1f}M{RESET}"
+            pop_pct = f"{pop:z.0%}"          # e.g. "63%"
+            fans_s  = f"{MUTED}{fans:z.1f}M{RESET}"
 
             eng_c   = GREEN if eng >= 0.55 else (RED if eng < 0.30 else CYAN)
-            eng_str = f"{eng_c}{eng:.0%}{RESET}"
+            eng_str = f"{eng_c}{eng:z.0%}{RESET}"
 
             # ── Commissioner flags ────────────────────────────────────────────
             flags: list[str] = []
@@ -2425,7 +2425,7 @@ class CommissionerGame:
                 flags.append(f"{RED}LOW POP{RESET}")
 
             flag_str = "  ".join(flags) if flags else f"{MUTED}—{RESET}"
-            mkt_str  = f"{metro:.1f}M"
+            mkt_str  = f"{metro:z.1f}M"
 
             print(f"  {fname:<{COL_T}} {mkt_str:>{COL_M}}  "
                   f"{bar} {pop_pct:<4} {fans_s:<12}  "
@@ -2445,7 +2445,7 @@ class CommissionerGame:
                 gc         = _grade_color(grade)
                 prev_score = history.get(sn - 1, {}).get(key)
                 tr         = trend(prev_score, score) if prev_score is not None else f"{MUTED}—{RESET}"
-                print(f"  {label:<14} {gc}{BOLD}{grade}{RESET}  {MUTED}{score:.2f}{RESET}  {tr}")
+                print(f"  {label:<14} {gc}{BOLD}{grade}{RESET}  {MUTED}{score:z.2f}{RESET}  {tr}")
                 for dir_ch, dlabel, _ in data.get("drivers", [])[:2]:
                     dc = GREEN if dir_ch == "↑" else RED
                     print(f"    {dc}{dir_ch}{RESET}  {MUTED}{dlabel}{RESET}")
@@ -2495,7 +2495,7 @@ class CommissionerGame:
             tr = trend(prev_score, score) if prev_score is not None else f"{MUTED}—{RESET}"
 
             print(f"\n  {gc}{BOLD}{label}{RESET}  {gc}{grade}{RESET}  "
-                  f"{MUTED}{score:.2f}{RESET}  {tr}  {MUTED}{subtitle}{RESET}")
+                  f"{MUTED}{score:z.2f}{RESET}  {tr}  {MUTED}{subtitle}{RESET}")
             divider()
 
             components = data.get("components", [])
@@ -2506,7 +2506,7 @@ class CommissionerGame:
                 sc = GREEN if s >= 0.70 else (RED if s < 0.45 else GOLD)
                 w_label = ("Major" if w >= 0.20 else ("Moderate" if w >= 0.08 else "Minor"))
                 w_color = CYAN if w >= 0.20 else (MUTED if w < 0.08 else "")
-                print(f"  {sc}{bar}{RESET}  {sc}{s:.0%}{RESET}  "
+                print(f"  {sc}{bar}{RESET}  {sc}{s:z.0%}{RESET}  "
                       f"{BOLD}{cname:<18}{RESET}  "
                       f"{w_color}{w_label:<8}{RESET}  {MUTED}{clabel}{RESET}")
 
@@ -2537,7 +2537,7 @@ class CommissionerGame:
         for log_sn, old, new, ls, b2, pop in self.league.relocation_log:
             if log_sn == sn:
                 events.append(f"{CYAN}{old}{RESET} relocated to {CYAN}{new}{RESET} "
-                               f"{MUTED}({ls} losing seasons, pop {pop:.0%}){RESET}")
+                               f"{MUTED}({ls} losing seasons, pop {pop:z.0%}){RESET}")
         for log_sn, fname, is_sec in self.league.expansion_log:
             if log_sn == sn:
                 tag = " (second franchise in market)" if is_sec else ""
@@ -2723,7 +2723,7 @@ class CommissionerGame:
         # ── Grudge markets ────────────────────────────────────────────────────
         if league.market_grudges:
             top_grudge = sorted(league.market_grudges.items(), key=lambda x: -x[1])[:2]
-            parts = [f"{city} ({score:.0%})" for city, score in top_grudge]
+            parts = [f"{city} ({score:z.0%})" for city, score in top_grudge]
             annotations["Grudge markets"] = ", ".join(parts)
         else:
             annotations["Grudge markets"] = "none"
@@ -2880,7 +2880,7 @@ class CommissionerGame:
                     ch_name, record, ru_name, star_m = "—", "—", "—", " "
 
                 lp = getattr(s, '_league_popularity', None)
-                lp_s = f"{lp:.0%}" if lp is not None else " —"
+                lp_s = f"{lp:z.0%}" if lp is not None else " —"
                 meta = getattr(s, '_meta', None)
                 era_s = ("OFF" if meta is not None and meta > 0.07 else
                          "DEF" if meta is not None and meta < -0.07 else "BAL")
@@ -2893,12 +2893,12 @@ class CommissionerGame:
                 parts_aw = []
                 if s.mvp:
                     ms = s.player_stats.get(s.mvp.player_id)
-                    parts_aw.append(f"MVP {s.mvp.name[:14]}{(' ' + f'{ms.ppg:.1f}') if ms else ''}")
+                    parts_aw.append(f"MVP {s.mvp.name[:14]}{(' ' + f'{ms.ppg:z.1f}') if ms else ''}")
                 if s.finals_mvp:
                     fs = s.player_stats.get(s.finals_mvp.player_id)
-                    parts_aw.append(f"FMVP {s.finals_mvp.name[:14]}{(' ' + f'{fs.ppg:.1f}') if fs else ''}")
+                    parts_aw.append(f"FMVP {s.finals_mvp.name[:14]}{(' ' + f'{fs.ppg:z.1f}') if fs else ''}")
                 if s.coy:
-                    cm = (f"NR {s.coy_delta:+.1f}" if s.coy_first_season else f"d{s.coy_delta:+.1f}")
+                    cm = (f"NR {s.coy_delta:+z.1f}" if s.coy_first_season else f"d{s.coy_delta:+z.1f}")
                     parts_aw.append(f"COY {s.coy.name[:14]} {cm}")
                 if parts_aw:
                     w(f"       {'  |  '.join(parts_aw)}")
@@ -2934,7 +2934,7 @@ class CommissionerGame:
                     if scored:
                         best_st, best_pid = max(scored, key=lambda x: x[0].ppg)
                         pname = s.player_names.get(best_pid, "")[:16]
-                        top_str = f"{pname}  {best_st.ppg:.1f} PPG"
+                        top_str = f"{pname}  {best_st.ppg:z.1f} PPG"
                 champ_star = "  *" if s.champion is t else ""
                 w(f"  {s.number:>3}  {record:<14}  {po_res:<14}  {top_str}{champ_star}")
 
@@ -2956,9 +2956,9 @@ class CommissionerGame:
             sep("-")
             for p, t, st in sorted(scored, key=lambda x: -x[2].ppg)[:12]:
                 tn  = _s(t.franchise_at(sn).nickname)
-                fg3 = f"{st.fg3_pct:.1%}" if st.fga_3 > 0 else "  —  "
-                ft  = f"{st.ft_pct:.1%}"  if st.fta  > 0 else "  —  "
-                w(f"  {p.name:<{_PW(22)}} {tn:<{_NW(18)}}  {st.ppg:>5.1f}  {st.fg_pct:>5.1%}  "
+                fg3 = f"{st.fg3_pct:z.1%}" if st.fga_3 > 0 else "  —  "
+                ft  = f"{st.ft_pct:z.1%}"  if st.fta  > 0 else "  —  "
+                w(f"  {p.name:<{_PW(22)}} {tn:<{_NW(18)}}  {st.ppg:>z5.1f}  {st.fg_pct:>z5.1%}  "
                   f"{fg3:>5}  {ft:>5}  {st.games:>3}  {st.games_missed}")
 
             def_sc = [(p, t, st) for p, t, st in scored if st.games >= 5]
@@ -2968,7 +2968,7 @@ class CommissionerGame:
                 sep("-")
                 for p, t, st in sorted(def_sc, key=lambda x: -(x[2].stl + x[2].blk))[:10]:
                     tn = _s(t.franchise_at(sn).nickname)
-                    w(f"  {p.name:<{_PW(22)}} {tn:<{_NW(18)}}  {st.rpg:>5.1f}  {st.spg:>5.1f}  {st.bpg:>5.1f}  {st.topg:>5.1f}")
+                    w(f"  {p.name:<{_PW(22)}} {tn:<{_NW(18)}}  {st.rpg:>z5.1f}  {st.spg:>z5.1f}  {st.bpg:>z5.1f}  {st.topg:>z5.1f}")
 
         # All-time best single seasons
         all_rec: list = []
@@ -2987,9 +2987,9 @@ class CommissionerGame:
             sep("-")
             for snum, pn, tn, champ_t, st in sorted(all_rec, key=lambda x: -x[4].ppg)[:12]:
                 champ = " *" if champ_t is not None else ""
-                fg3 = f"{st.fg3_pct:.1%}" if st.fga_3 > 0 else "  —  "
+                fg3 = f"{st.fg3_pct:z.1%}" if st.fga_3 > 0 else "  —  "
                 w(f"  {snum:>3}  {pn:<{_PW(22)}} {tn:<{_NW(18)}}  "
-                  f"{st.ppg:>5.1f}  {st.fg_pct:>5.1%}  {fg3:>5}{champ}")
+                  f"{st.ppg:>z5.1f}  {st.fg_pct:>z5.1%}  {fg3:>5}{champ}")
 
             sub("Best Single Seasons All-Time — Rebounds/Steals/Blocks")
             w(f"  {'S':>3}  {'Player':<{_PW(22)}} {'Team':<{_NW(18)}}  "
@@ -2997,7 +2997,7 @@ class CommissionerGame:
             sep("-")
             for snum, pn, tn, _, st in sorted(all_rec, key=lambda x: -x[4].rpg)[:10]:
                 w(f"  {snum:>3}  {pn:<{_PW(22)}} {tn:<{_NW(18)}}  "
-                  f"{st.rpg:>5.1f}  {st.spg:>5.1f}  {st.bpg:>5.1f}")
+                  f"{st.rpg:>z5.1f}  {st.spg:>z5.1f}  {st.bpg:>z5.1f}")
 
         # Career leaders
         c_pts = defaultdict(int); c_gms = defaultdict(int)
@@ -3029,9 +3029,9 @@ class CommissionerGame:
             sep("-")
             for pid in sorted(qual, key=lambda p: -_cppg(p))[:12]:
                 n = p2n.get(pid, f"P{pid}"); t = p2t.get(pid, "—")
-                fg3s = f"{_c3p(pid):.1%}" if c_fa3[pid] else "  —  "
+                fg3s = f"{_c3p(pid):z.1%}" if c_fa3[pid] else "  —  "
                 w(f"  {n:<{_PW(22)}} {t:<{_NW(18)}}  "
-                  f"{_cppg(pid):>5.1f}  {_cfg(pid):>5.1%}  {fg3s:>5}  {c_gms[pid]:>4}")
+                  f"{_cppg(pid):>z5.1f}  {_cfg(pid):>z5.1%}  {fg3s:>5}  {c_gms[pid]:>4}")
 
             sub("Career Rebounds / Steals / Blocks  (min 10 games)")
             w(f"  {'Player':<{_PW(22)}} {'Team':<{_NW(18)}}  {'RPG':>5}  {'SPG':>5}  {'BPG':>5}  {'GP':>4}")
@@ -3039,7 +3039,7 @@ class CommissionerGame:
             for pid in sorted(qual, key=lambda p: -_crpg(p))[:10]:
                 n = p2n.get(pid, f"P{pid}"); t = p2t.get(pid, "—")
                 w(f"  {n:<{_PW(22)}} {t:<{_NW(18)}}  "
-                  f"{_crpg(pid):>5.1f}  {_cspg(pid):>5.1f}  {_cbpg(pid):>5.1f}  {c_gms[pid]:>4}")
+                  f"{_crpg(pid):>z5.1f}  {_cspg(pid):>z5.1f}  {_cbpg(pid):>z5.1f}  {c_gms[pid]:>4}")
 
         # ── 4. ROSTERS ────────────────────────────────────────────────────────
         section(f"4. ROSTERS  |  Season {sn}")
@@ -3051,7 +3051,7 @@ class CommissionerGame:
             net = _rel_net(team.ortg, team.drtg, avg_o, avg_d)
             w()
             w(f"  {_s(team.franchise_at(sn).name)}  "
-              f"Net {net:+.1f}  ORtg {team.ortg:.1f}  DRtg {team.drtg:.1f}")
+              f"Net {net:+z.1f}  ORtg {team.ortg:z.1f}  DRtg {team.drtg:z.1f}")
             w(f"  {'Slot':<8} {'Name':<{_PW(22)}} {'Pos':<5} {'Age':>3}  "
               f"{'ORtg':>5}  {'DRtg':>5}  {'Yrs':>3}  {'PPG':>5}  "
               f"{'FG%':>5}  {'RPG':>5}  {'SPG':>5}  {'BPG':>5}  {'GP':>3}  Miss  Durability")
@@ -3062,17 +3062,17 @@ class CommissionerGame:
                     w(f"  {slot_lbl:<8} — empty")
                 else:
                     pst = last_ps.get(player.player_id)
-                    ppg_s = f"{pst.ppg:>5.1f}"    if (pst and pst.games > 0) else "   —  "
-                    fg_s  = f"{pst.fg_pct:>5.1%}" if (pst and pst.fga  > 0) else "   —  "
-                    rpg_s = f"{pst.rpg:>5.1f}"    if (pst and pst.games > 0) else "   —  "
-                    spg_s = f"{pst.spg:>5.1f}"    if (pst and pst.games > 0) else "   —  "
-                    bpg_s = f"{pst.bpg:>5.1f}"    if (pst and pst.games > 0) else "   —  "
+                    ppg_s = f"{pst.ppg:>z5.1f}"    if (pst and pst.games > 0) else "   —  "
+                    fg_s  = f"{pst.fg_pct:>z5.1%}" if (pst and pst.fga  > 0) else "   —  "
+                    rpg_s = f"{pst.rpg:>z5.1f}"    if (pst and pst.games > 0) else "   —  "
+                    spg_s = f"{pst.spg:>z5.1f}"    if (pst and pst.games > 0) else "   —  "
+                    bpg_s = f"{pst.bpg:>z5.1f}"    if (pst and pst.games > 0) else "   —  "
                     gms   = f"{pst.games:>3}"      if (pst and pst.games > 0) else "  0"
                     miss  = str(pst.games_missed)  if (pst and pst.games_missed > 0) else "0"
                     dur   = _s(durability_label(player.durability))
                     w(f"  {slot_lbl:<8} {player.name:<{_PW(22)}} {player.position:<5}"
                       f" {player.age:>3}"
-                      f"  {player.ortg_contrib:>+5.1f}  {player.drtg_contrib:>+5.1f}"
+                      f"  {player.ortg_contrib:>+z5.1f}  {player.drtg_contrib:>+z5.1f}"
                       f"  {player.contract_years_remaining:>3}"
                       f"  {ppg_s}  {fg_s}  {rpg_s}  {spg_s}  {bpg_s}  {gms}  {miss:<4}  {dur}")
 
@@ -3161,14 +3161,14 @@ class CommissionerGame:
                 w(f"  {tname:<{_TW(26)}} — no owner"); continue
             thr_lbl = {0: "Content", 1: "Watching", 2: "Demanding"}.get(o.threat_level, "")
             w(f"  {tname:<{_TW(26)}} {o.name:<{_OW(22)}} {o.motivation_label()[:12]:<12} "
-              f"{o.happiness:>6.0%}  {o.last_net_profit:>+7.1f}M  {thr_lbl}")
+              f"{o.happiness:>z6.0%}  {o.last_net_profit:>+z7.1f}M  {thr_lbl}")
         sep("-")
         owners = [t.owner for t in league.teams if t.owner]
         if owners:
             avg_h = sum(o.happiness for o in owners) / len(owners)
             total_p = sum(o.last_net_profit for o in owners)
             demanding = sum(1 for o in owners if o.threat_level == 2)
-            w(f"  Avg happiness: {avg_h:.0%}   League P&L: {total_p:+.1f}M   "
+            w(f"  Avg happiness: {avg_h:z.0%}   League P&L: {total_p:+z.1f}M   "
               f"Demanding: {demanding}")
 
         # ── 7. COACH DASHBOARD & HISTORY ─────────────────────────────────────
@@ -3189,12 +3189,12 @@ class CommissionerGame:
                 w(f"  {tname:<{_TW(24)}} — no coach"); continue
             mods    = c.compute_modifiers()
             arch_s  = _ARCH_S.get(c.archetype, c.archetype[:10])
-            h_lbl   = f"{c.happiness:.0%}"
+            h_lbl   = f"{c.happiness:z.0%}"
             coy_lbl = f"x{c.coy_wins}" if c.coy_wins else " —"
             status  = "HOT SEAT" if c.hot_seat else ""
             w(f"  {tname:<{_TW(24)}} {c.name:<{_CW(22)}} {arch_s:<11} "
               f"{h_lbl:>6}  {c.tenure:>3}  {coy_lbl:>3}  "
-              f"{mods['ortg_mod']:>+5.1f}  {mods['drtg_mod']:>+5.1f}  {status}")
+              f"{mods['ortg_mod']:>+z5.1f}  {mods['drtg_mod']:>+z5.1f}  {status}")
 
         # COY history
         coy_seasons = [(s.number, s.coy, s.coy_team, s.coy_delta)
@@ -3206,7 +3206,7 @@ class CommissionerGame:
             for s_num, coy, coy_t, delta in coy_seasons:
                 ct = _s(coy_t.franchise_at(s_num).name) if coy_t else "—"
                 arch_s = _ARCH_S.get(coy.archetype, coy.archetype)
-                w(f"  {s_num:>3}  {coy.name:<{_CW(22)}} {ct:<{_TW(20)}} {arch_s:<11}  +{delta:.1f} NR")
+                w(f"  {s_num:>3}  {coy.name:<{_CW(22)}} {ct:<{_TW(20)}} {arch_s:<11}  +{delta:z.1f} NR")
 
         # All coaches (history)
         sub("All Coaches (Career Records)")
@@ -3241,12 +3241,12 @@ class CommissionerGame:
                 fans = _fans_millions(t)
                 if i == 0:
                     w(f"  {city:<18} {_s(t.franchise.nickname):<{_NW(22)}} "
-                      f"{t.popularity:>5.0%}  {fans:>6.1f}M  "
-                      f"{t.market_engagement:>5.0%}  {metro:.1f}M")
+                      f"{t.popularity:>z5.0%}  {fans:>z6.1f}M  "
+                      f"{t.market_engagement:>z5.0%}  {metro:z.1f}M")
                 else:
                     w(f"  {'':18} {_s(t.franchise.nickname):<{_NW(22)}} "
-                      f"{t.popularity:>5.0%}  {fans:>6.1f}M  "
-                      f"{t.market_engagement:>5.0%}")
+                      f"{t.popularity:>z5.0%}  {fans:>z6.1f}M  "
+                      f"{t.market_engagement:>z5.0%}")
         grudge_cities = [(c2, sc) for c2, sc in league.market_grudges.items()
                          if c2 not in city_teams]
         if grudge_cities:
@@ -3255,7 +3255,7 @@ class CommissionerGame:
             sep("-")
             for city, score in sorted(grudge_cities, key=lambda x: -x[1]):
                 metro = league._grudge_metro.get(city, 0.0)
-                w(f"  {city:<18} grudge {score:.0%}   metro {metro:.1f}M")
+                w(f"  {city:<18} grudge {score:z.0%}   metro {metro:z.1f}M")
 
         # ── 9. EVENT LOG ──────────────────────────────────────────────────────
         section("9. EVENT LOG")
@@ -3268,7 +3268,7 @@ class CommissionerGame:
             events.append((esn, f"MERGER       {name}{tag} joined S{esn+1}"))
         for esn, old, new, losing, bot2, pop in league.relocation_log:
             events.append((esn, f"RELOCATION   {old} > {new}  "
-                               f"({losing} losing seasons, pop {pop:.0%})"))
+                               f"({losing} losing seasons, pop {pop:z.0%})"))
         for esn, city, old_nick, new_nick in getattr(league, 'rebrand_log', []):
             events.append((esn, f"REBRAND      {city} {old_nick} > {city} {new_nick}"))
         for s in league.seasons:
@@ -3318,7 +3318,7 @@ class CommissionerGame:
                       if len(t.franchise_history) > 1 else "")
             ttls   = titles2[t]
             fa     = finals_apps2[t]
-            wpct   = f"{ttls/fa:.0%}" if fa else "  —  "
+            wpct   = f"{ttls/fa:z.0%}" if fa else "  —  "
             rs1    = rs_firsts2[t]
             po     = len(po_sets.get(t, set()))
             sp     = seasons_in2[t]
@@ -3397,7 +3397,7 @@ class CommissionerGame:
                     name2  = _s(t.franchise_at(s.number).name)
                     record = _wl(ww, ll)
                     champ_t = " *" if t is s.champion else ""
-                    w(f"  {s.number:>3}  {name2:<{_TW(24)}}  {record:<14}  {pct:.0%}{champ_t}")
+                    w(f"  {s.number:>3}  {name2:<{_TW(24)}}  {record:<14}  {pct:z.0%}{champ_t}")
             _bw_block("Best Single Seasons",
                       sorted(records_bw, key=lambda x: (-x[4], -x[2]))[:10])
             _bw_block("Worst Single Seasons",
@@ -3493,11 +3493,11 @@ class CommissionerGame:
             for rn in present_r:
                 tot = rnd_tot[rn]; wins = rnd_hs[rn]
                 pct = wins / tot if tot else 0
-                w(f"  {rn:<16} {tot:>7}  {wins:>8}  {pct:.0%}")
+                w(f"  {rn:<16} {tot:>7}  {wins:>8}  {pct:z.0%}")
             tot_all = sum(rnd_tot.values()); wins_all = sum(rnd_hs.values())
             if tot_all:
                 sep("-")
-                w(f"  {'All rounds':<16} {tot_all:>7}  {wins_all:>8}  {wins_all/tot_all:.0%}")
+                w(f"  {'All rounds':<16} {tot_all:>7}  {wins_all:>8}  {wins_all/tot_all:z.0%}")
 
             all_len = sorted({n for d in rnd_len.values() for n in d})
             series_max = league.cfg.series_length
@@ -3514,7 +3514,7 @@ class CommissionerGame:
                 tot = rnd_tot[rn]; row2 = f"  {rn:<16}"
                 for n in all_len:
                     cnt = rnd_len[rn].get(n, 0)
-                    row2 += f"  {cnt/tot:.0%}({cnt:>2})" if tot else "  —"
+                    row2 += f"  {cnt/tot:z.0%}({cnt:>2})" if tot else "  —"
                 w(row2)
 
             # Home court advantage
@@ -3532,12 +3532,12 @@ class CommissionerGame:
             all_hg = sum(g2 for _, g2 in team_hw.values())
             sub("Home Court Advantage")
             if all_hg:
-                w(f"  League overall home win%:  {all_hw/all_hg:.1%}  ({all_hw}/{all_hg} games)")
+                w(f"  League overall home win%:  {all_hw/all_hg:z.1%}  ({all_hw}/{all_hg} games)")
             pop_labels = ["Low (pop<0.33)", "Mid (0.33-0.60)", "High (pop>0.60)"]
             w(f"\n  By popularity tier:")
             for i, lbl in enumerate(pop_labels):
                 if pop_hg[i]:
-                    w(f"    {lbl:<20} {pop_hw[i]/pop_hg[i]:.1%}  ({pop_hg[i]} games)")
+                    w(f"    {lbl:<20} {pop_hw[i]/pop_hg[i]:z.1%}  ({pop_hg[i]} games)")
 
         # ── 13. LEAGUE HEALTH ─────────────────────────────────────────────────
         section("13. LEAGUE HEALTH")
@@ -3551,10 +3551,10 @@ class CommissionerGame:
             for s in league.seasons:
                 ph_s = ph.get(s.number, {})
                 lp = getattr(s, '_league_popularity', None)
-                lp_s2 = f"{lp:.0%}" if lp is not None else "  —"
+                lp_s2 = f"{lp:z.0%}" if lp is not None else "  —"
                 def _pc(k):
                     sc = ph_s.get(k)
-                    return f"{_pillar_grade(sc)} {sc:.2f}" if sc is not None else "—"
+                    return f"{_pillar_grade(sc)} {sc:z.2f}" if sc is not None else "—"
                 w(f"  {s.number:>3}  {_pc('integrity'):<12} {_pc('parity'):<12} "
                   f"{_pc('drama'):<12} {_pc('entertainment'):<14} {lp_s2:>4}")
 
@@ -3616,15 +3616,15 @@ class CommissionerGame:
                 w(f"  Formed S{r.formed_season}  ·  {r.seasons_active} seasons active")
                 if r.formation_type == "defection" and r.ringleader_owner_name:
                     w(f"  Ringleader: {r.ringleader_owner_name}")
-                w(f"  Strength: {r.strength:.0%}  "
+                w(f"  Strength: {r.strength:z.0%}  "
                   f"({rival_strength_label(r.strength)})")
                 if r.funding_revealed:
                     w(f"  Funding: {rival_funding_label(r.funding)}")
-                w(f"  FA pull: {r.rival_fa_pull:.0%} per offseason")
+                w(f"  FA pull: {r.rival_fa_pull:z.0%} per offseason")
                 w()
                 w(f"  Teams ({len(r.teams)}):")
                 for rt in r.teams:
-                    w(f"    - {rt.name:<{_TW(30)}}  strength {rt.strength:.0%}")
+                    w(f"    - {rt.name:<{_TW(30)}}  strength {rt.strength:z.0%}")
             else:
                 w("  No active rival league.")
             if r_hist:
@@ -3642,7 +3642,7 @@ class CommissionerGame:
                     w(f"  S{rec.season}  Champion: {rec.champion}")
                     for i, (tname, ww, ll) in enumerate(rec.standings[:6]):
                         tot = ww + ll; pct = ww / tot if tot else 0
-                        w(f"    {i+1:>2}. {tname:<{_TW(28)}} {ww:>3}-{ll:>3}  {pct:.1%}")
+                        w(f"    {i+1:>2}. {tname:<{_TW(28)}} {ww:>3}-{ll:>3}  {pct:z.1%}")
 
         # ── Write file ────────────────────────────────────────────────────────
         slug = _re.sub(r'[^a-zA-Z0-9]+', '_', self.league_name).strip('_').lower()
@@ -3822,7 +3822,7 @@ class CommissionerGame:
                 sn = s.number
                 ph = history.get(sn, {})
                 lp = getattr(s, '_league_popularity', None)
-                lp_str = f"{lp:.0%}" if lp is not None else "  —"
+                lp_str = f"{lp:z.0%}" if lp is not None else "  —"
 
                 def _grade_cell(key: str) -> str:
                     sc = ph.get(key)
@@ -3830,7 +3830,7 @@ class CommissionerGame:
                         return f"{'—':<12}"
                     g  = _pillar_grade(sc)
                     gc = _grade_color(g)
-                    return f"{gc}{BOLD}{g}{RESET} {MUTED}{sc:.2f}{RESET}  "
+                    return f"{gc}{BOLD}{g}{RESET} {MUTED}{sc:z.2f}{RESET}  "
 
                 print(f"  {sn:>3}  "
                       f"{_grade_cell('integrity')}"
@@ -3911,7 +3911,7 @@ class CommissionerGame:
 
                 # ── League pop ───────────────────────────────────────────────
                 lp = getattr(s, '_league_popularity', 0.0)
-                lp_str = f"{lp:.0%}" if lp else " —"
+                lp_str = f"{lp:z.0%}" if lp else " —"
 
                 # ── Era ──────────────────────────────────────────────────────
                 stored_meta = getattr(s, '_meta', None)
@@ -3938,15 +3938,15 @@ class CommissionerGame:
                 award_parts = []
                 if s.mvp:
                     ms = s.player_stats.get(s.mvp.player_id)
-                    ppg_s = f" {ms.ppg:.1f}" if ms else ""
+                    ppg_s = f" {ms.ppg:z.1f}" if ms else ""
                     award_parts.append(f"MVP {s.mvp.name[:14]}{ppg_s}")
                 if s.finals_mvp:
                     fs = s.player_stats.get(s.finals_mvp.player_id)
-                    fppg_s = f" {fs.ppg:.1f}" if fs else ""
+                    fppg_s = f" {fs.ppg:z.1f}" if fs else ""
                     award_parts.append(f"FMVP {s.finals_mvp.name[:14]}{fppg_s}")
                 if s.coy:
-                    coy_m = (f"NR {s.coy_delta:+.1f}" if s.coy_first_season
-                             else f"Δ{s.coy_delta:+.1f}")
+                    coy_m = (f"NR {s.coy_delta:+z.1f}" if s.coy_first_season
+                             else f"Δ{s.coy_delta:+z.1f}")
                     award_parts.append(f"COY {s.coy.name[:14]} {coy_m}")
                 if award_parts:
                     print(f"       {MUTED}{'  ·  '.join(award_parts)}{RESET}")
@@ -4109,10 +4109,10 @@ class CommissionerGame:
                     if scored:
                         best_p, best_s = max(scored, key=lambda x: x[1].ppg)
                         mvp_tag = f"{GOLD}★{RESET}" if best_p is s.mvp else ""
-                        top_player_str = f"{best_p.name[:14]} {best_s.ppg:.1f}{mvp_tag}"
+                        top_player_str = f"{best_p.name[:14]} {best_s.ppg:z.1f}{mvp_tag}"
                 print(f"  {s.number:>3}  {record:<14} {pos_str:>4}  "
-                      f"{result:<18}  {ppg:>5.1f}  {papg:>5.1f}  "
-                      f"{diff_c}{diff:>+5.1f}{RESET}  {fb:>6.1f}M  {MUTED}{top_player_str}{RESET}")
+                      f"{result:<18}  {ppg:>z5.1f}  {papg:>z5.1f}  "
+                      f"{diff_c}{diff:>+z5.1f}{RESET}  {fb:>z6.1f}M  {MUTED}{top_player_str}{RESET}")
 
             divider()
             total = len(entries)
@@ -4156,9 +4156,9 @@ class CommissionerGame:
                 net    = _rel_net(team.ortg, team.drtg, avg_o, avg_d)
                 chem_c = GREEN if chem >= 1.05 else (RED if chem < 0.90 else CYAN)
                 print(f"\n  {BOLD}{team.franchise_at(sn).name}{RESET}"
-                      f"  {MUTED}Net {net:+.1f}  ORtg {team.ortg:.1f}  DRtg {team.drtg:.1f}"
-                      f"  Pace {team.pace:.0f}{RESET}"
-                      f"  Chem {chem_c}{chem:.2f}{RESET}")
+                      f"  {MUTED}Net {net:+z.1f}  ORtg {team.ortg:z.1f}  DRtg {team.drtg:z.1f}"
+                      f"  Pace {team.pace:z.0f}{RESET}"
+                      f"  Chem {chem_c}{chem:z.2f}{RESET}")
                 # Find this season's stats for each player
                 last_season = league.seasons[-1] if league.seasons else None
                 last_stats = last_season.player_stats if last_season else {}
@@ -4179,11 +4179,11 @@ class CommissionerGame:
                         trend_s = player.trend
                         tc = tier_colors.get(player.ceiling_tier, "")
                         ps = last_stats.get(player.player_id)
-                        ppg_str = f"{ps.ppg:>5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
-                        fg_str  = f"{ps.fg_pct:>5.1%}" if (ps and ps.fga > 0) else f"{MUTED}  —  {RESET}"
-                        rpg_str = f"{ps.rpg:>5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
-                        spg_str = f"{ps.spg:>5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
-                        bpg_str = f"{ps.bpg:>5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
+                        ppg_str = f"{ps.ppg:>z5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
+                        fg_str  = f"{ps.fg_pct:>z5.1%}" if (ps and ps.fga > 0) else f"{MUTED}  —  {RESET}"
+                        rpg_str = f"{ps.rpg:>z5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
+                        spg_str = f"{ps.spg:>z5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
+                        bpg_str = f"{ps.bpg:>z5.1f}" if (ps and ps.games > 0) else f"{MUTED}  —  {RESET}"
                         gms_str = f"{ps.games_missed:>3}" if (ps and ps.games_missed > 0) else f"{MUTED}  0{RESET}"
                         dur_lbl = durability_label(player.durability)
                         dur_c   = GREEN if player.durability >= 0.88 else (CYAN if player.durability >= 0.75 else (MUTED if player.durability >= 0.62 else RED))
@@ -4192,14 +4192,14 @@ class CommissionerGame:
                         print(f"  {MUTED}{slot_lbl:<8}{RESET}"
                               f" {tc}{player.name:<{_PW(22)}}{RESET}"
                               f" {player.position:<5} {player.age:>3}"
-                              f"  {player.ortg_contrib:>+5.1f}  {player.drtg_contrib:>+5.1f}"
+                              f"  {player.ortg_contrib:>+z5.1f}  {player.drtg_contrib:>+z5.1f}"
                               f"  {player.preferred_zone:<6}"
                               f"  {player.contract_years_remaining:>3}"
                               f"  {trend_s:>2}"
                               f"  {happiness_emoji(player.happiness):<4}"
                               f"  {ppg_str}  {fg_str}"
                               f"  {rpg_str}  {spg_str}  {bpg_str}"
-                              f"  {gms_str}  {dur_c}{dur_lbl:<6}{RESET}  {fat_c}🔋 {_nrg2:>3.0f}%{RESET}"
+                              f"  {gms_str}  {dur_c}{dur_lbl:<6}{RESET}  {fat_c}🔋 {_nrg2:>z3.0f}%{RESET}"
                               f"  {mot_c}{player.motivation}{RESET}")
 
             print()
@@ -4254,12 +4254,12 @@ class CommissionerGame:
             metro = max(t.franchise.effective_metro for t in teams)
             for i, t in enumerate(sorted(teams, key=lambda x: x.franchise.secondary)):
                 pd_str  = _pop_fan_display(t, 12)
-                eng_pct = f"{t.market_engagement:.0%}"
+                eng_pct = f"{t.market_engagement:z.0%}"
                 grudge_tag = (f"  {RED}grudge{RESET}"
                               if t.franchise.city in league.market_grudges else "")
                 if i == 0:
                     print(f"  {city:<18} {t.franchise.nickname:<{_NW(22)}} {pd_str}  "
-                          f"{MUTED}{eng_pct:>5}{RESET}  {MUTED}{metro:.1f}M{RESET}{grudge_tag}")
+                          f"{MUTED}{eng_pct:>5}{RESET}  {MUTED}{metro:z.1f}M{RESET}{grudge_tag}")
                 else:
                     print(f"  {'':18} {t.franchise.nickname:<{_NW(22)}} {pd_str}  "
                           f"{MUTED}{eng_pct:>5}{RESET}")
@@ -4273,8 +4273,8 @@ class CommissionerGame:
             for city, score in grudge_cities:
                 metro = league._grudge_metro.get(city, 0.0)
                 g_color = RED if score > 0.5 else (GOLD if score > 0.2 else MUTED)
-                print(f"  {city:<18} {g_color}{score:.0%}{RESET}       "
-                      f"{MUTED}{metro:.1f}M{RESET}")
+                print(f"  {city:<18} {g_color}{score:z.0%}{RESET}       "
+                      f"{MUTED}{metro:z.1f}M{RESET}")
 
         press_enter()
 
@@ -4293,7 +4293,7 @@ class CommissionerGame:
             events.append((sn, f"{CYAN}MERGER{RESET}      {name}{tag} joined S{sn+1}"))
         for sn, old, new, losing, bot2, pop in league.relocation_log:
             events.append((sn, f"{GOLD}RELOCATION{RESET}  {old} → {new}  "
-                              f"{MUTED}({losing} losing seasons, pop {pop:.0%}){RESET}"))
+                              f"{MUTED}({losing} losing seasons, pop {pop:z.0%}){RESET}"))
         for sn, city, old_nick, new_nick in getattr(league, 'rebrand_log', []):
             events.append((sn, f"{CYAN}REBRAND{RESET}     {city} {old_nick}  →  {city} {new_nick}"))
 
@@ -4404,7 +4404,7 @@ class CommissionerGame:
             fmr    = _fmr_tag(t)
             ttls   = titles[t]
             fa     = finals_apps[t]
-            wpct   = f"{ttls/fa:.0%}" if fa else "  —  "
+            wpct   = f"{ttls/fa:z.0%}" if fa else "  —  "
             rs1    = rs_firsts[t]
             po     = len(po_seasons_s[t])
             sp     = seasons_in[t]
@@ -4526,10 +4526,10 @@ class CommissionerGame:
                         best_st, best_pid = max(scored, key=lambda x: x[0].ppg)
                         pname = next((p.name[:14] for p in t.roster
                                       if p is not None and p.player_id == best_pid), "")
-                        top_str = f"{MUTED}{pname} {best_st.ppg:.1f}{RESET}"
+                        top_str = f"{MUTED}{pname} {best_st.ppg:z.1f}{RESET}"
                 print(f"  {s.number:>3}  {fname:<{_TW(24)}}  "
-                      f"{pct_c}{record:<14}{RESET}  {ppg:>5.1f}  {papg:>5.1f}  "
-                      f"{diff_c}{diff:>+5.1f}{RESET}{champ_t}{fmr}  {top_str}")
+                      f"{pct_c}{record:<14}{RESET}  {ppg:>z5.1f}  {papg:>z5.1f}  "
+                      f"{diff_c}{diff:>+z5.1f}{RESET}{champ_t}{fmr}  {top_str}")
 
         clear()
         header("BEST & WORST SEASONS", self.league_name)
@@ -4705,14 +4705,14 @@ class CommissionerGame:
             wins = round_hs_wins[rname]
             pct  = wins / tot if tot else 0
             pc   = GREEN if pct >= 0.60 else (RED if pct < 0.45 else MUTED)
-            print(f"  {rname:<16} {tot:>7}  {wins:>8}  {pc}{pct:.0%}{RESET}")
+            print(f"  {rname:<16} {tot:>7}  {wins:>8}  {pc}{pct:z.0%}{RESET}")
         tot_all  = sum(round_total.values())
         wins_all = sum(round_hs_wins.values())
         if tot_all:
             pct = wins_all / tot_all
             pc  = GREEN if pct >= 0.60 else (RED if pct < 0.45 else MUTED)
             divider()
-            print(f"  {'All rounds':<16} {tot_all:>7}  {wins_all:>8}  {pc}{pct:.0%}{RESET}")
+            print(f"  {'All rounds':<16} {tot_all:>7}  {wins_all:>8}  {pc}{pct:z.0%}{RESET}")
 
         # ── Series length distribution ────────────────────────────────────────
         print(f"\n  {BOLD}Series length distribution  by round{RESET}\n")
@@ -4727,7 +4727,7 @@ class CommissionerGame:
             for n in all_lengths:
                 cnt = round_lengths[rname].get(n, 0)
                 pct = cnt / tot if tot else 0
-                row += f"  {pct:.0%}({cnt:>2})"
+                row += f"  {pct:z.0%}({cnt:>2})"
             print(row)
 
         # ── Home court win% — regular season, by team ─────────────────────────
@@ -4752,7 +4752,7 @@ class CommissionerGame:
         all_hg = sum(g for _, g in team_hw.values())
         lw_pct = all_hw / all_hg if all_hg else 0
         pc = GREEN if lw_pct >= 0.55 else (RED if lw_pct < 0.50 else MUTED)
-        print(f"  League overall home win%:  {pc}{lw_pct:.1%}{RESET}  ({all_hw}/{all_hg} games)")
+        print(f"  League overall home win%:  {pc}{lw_pct:z.1%}{RESET}  ({all_hw}/{all_hg} games)")
 
         # By popularity bucket
         print(f"\n  By team popularity tier:")
@@ -4763,7 +4763,7 @@ class CommissionerGame:
             if pop_hg[i]:
                 r = pop_hw[i] / pop_hg[i]
                 rc = GREEN if r >= 0.57 else (RED if r < 0.50 else MUTED)
-                print(f"  {lbl:<22} {rc}{r:.1%}{RESET}  {pop_hg[i]:,}")
+                print(f"  {lbl:<22} {rc}{r:z.1%}{RESET}  {pop_hg[i]:,}")
 
         # By team — top/bottom movers (min 20 home games)
         team_by_id = {t.team_id: t for t in league.teams}
@@ -4781,7 +4781,7 @@ class CommissionerGame:
                 t = team_by_id.get(tid)
                 name = t.franchise.name if t else f"Team {tid}"
                 rc = GREEN if rate >= 0.58 else MUTED
-                print(f"  {name:<{_TW(26)}} {rc}{rate:.1%}{RESET}  {hw}–{hg}")
+                print(f"  {name:<{_TW(26)}} {rc}{rate:z.1%}{RESET}  {hw}–{hg}")
             if len(team_rates) > 5:
                 print(f"  {MUTED}…{RESET}")
                 worst = team_rates[-3:]
@@ -4789,7 +4789,7 @@ class CommissionerGame:
                     t = team_by_id.get(tid)
                     name = t.franchise.name if t else f"Team {tid}"
                     rc = RED if rate < 0.48 else MUTED
-                    print(f"  {name:<{_TW(26)}} {rc}{rate:.1%}{RESET}  {hw}–{hg}")
+                    print(f"  {name:<{_TW(26)}} {rc}{rate:z.1%}{RESET}  {hw}–{hg}")
 
         press_enter()
 
@@ -4837,34 +4837,34 @@ class CommissionerGame:
 
                     _show_cat("Scoring Leaders",
                         sorted(scored, key=lambda x: -x[2].ppg),
-                        [("PPG", lambda s: f"{s.ppg:.1f}", 5),
-                         ("FG%", lambda s: f"{s.fg_pct:.1%}", 5),
-                         ("3P%", lambda s: (f"{s.fg3_pct:.1%}" if s.fga_3 > 0 else "  —  "), 5),
-                         ("FT%", lambda s: (f"{s.ft_pct:.1%}" if s.fta > 0 else "  —  "), 5),
+                        [("PPG", lambda s: f"{s.ppg:z.1f}", 5),
+                         ("FG%", lambda s: f"{s.fg_pct:z.1%}", 5),
+                         ("3P%", lambda s: (f"{s.fg3_pct:z.1%}" if s.fga_3 > 0 else "  —  "), 5),
+                         ("FT%", lambda s: (f"{s.ft_pct:z.1%}" if s.fta > 0 else "  —  "), 5),
                          ("GP",  lambda s: f"{s.games}", 3),
                          ("GM",  lambda s: f"{s.games_missed}" if s.games_missed > 0 else "—", 3)])
 
                     _show_cat("Rebounds / Steals / Blocks",
                         sorted(scored, key=lambda x: -x[2].rpg),
-                        [("RPG", lambda s: f"{s.rpg:.1f}", 5),
-                         ("SPG", lambda s: f"{s.spg:.1f}", 5),
-                         ("BPG", lambda s: f"{s.bpg:.1f}", 5),
-                         ("TOV", lambda s: f"{s.topg:.1f}", 5)])
+                        [("RPG", lambda s: f"{s.rpg:z.1f}", 5),
+                         ("SPG", lambda s: f"{s.spg:z.1f}", 5),
+                         ("BPG", lambda s: f"{s.bpg:z.1f}", 5),
+                         ("TOV", lambda s: f"{s.topg:z.1f}", 5)])
 
                     _show_cat("Defensive Leaders  (STL + BLK)",
                         sorted(scored, key=lambda x: -(x[2].stl + x[2].blk)),
-                        [("RPG", lambda s: f"{s.rpg:.1f}", 5),
-                         ("SPG", lambda s: f"{s.spg:.1f}", 5),
-                         ("BPG", lambda s: f"{s.bpg:.1f}", 5),
-                         ("TOV", lambda s: f"{s.topg:.1f}", 5)])
+                        [("RPG", lambda s: f"{s.rpg:z.1f}", 5),
+                         ("SPG", lambda s: f"{s.spg:z.1f}", 5),
+                         ("BPG", lambda s: f"{s.bpg:z.1f}", 5),
+                         ("TOV", lambda s: f"{s.topg:z.1f}", 5)])
 
                     _show_cat("Efficiency Leaders  (min 5 GP, 10 FGA)",
                         sorted([(p, t, s) for p, t, s in scored if s.fga >= 10],
                                key=lambda x: -(x[2].fgm * 2 + x[2].fgm_3) / max(x[2].fga, 1)),
-                        [("PPG",  lambda s: f"{s.ppg:.1f}", 5),
-                         ("FG%",  lambda s: f"{s.fg_pct:.1%}", 5),
-                         ("3P%",  lambda s: (f"{s.fg3_pct:.1%}" if s.fga_3 > 0 else "  —  "), 5),
-                         ("FT%",  lambda s: (f"{s.ft_pct:.1%}" if s.fta > 0 else "  —  "), 5)])
+                        [("PPG",  lambda s: f"{s.ppg:z.1f}", 5),
+                         ("FG%",  lambda s: f"{s.fg_pct:z.1%}", 5),
+                         ("3P%",  lambda s: (f"{s.fg3_pct:z.1%}" if s.fga_3 > 0 else "  —  "), 5),
+                         ("FT%",  lambda s: (f"{s.ft_pct:z.1%}" if s.fta > 0 else "  —  "), 5)])
 
             elif page == 1:
                 # ── Best single-season performances (all-time) ────────────────
@@ -4897,13 +4897,13 @@ class CommissionerGame:
                     _show_alltime("Best PPG Seasons",
                         all_records,
                         lambda x: -x[4].ppg,
-                        lambda s: f"{s.ppg:.1f} PPG  {s.fg_pct:.1%} FG  {s.fg3_pct:.1%} 3P",
+                        lambda s: f"{s.ppg:z.1f} PPG  {s.fg_pct:z.1%} FG  {s.fg3_pct:z.1%} 3P",
                         "PPG   FG%   3P%")
 
                     _show_alltime("Best Rebound / Steal / Block Seasons",
                         all_records,
                         lambda x: -x[4].rpg,
-                        lambda s: f"{s.rpg:.1f} RPG  {s.spg:.1f} SPG  {s.bpg:.1f} BPG",
+                        lambda s: f"{s.rpg:z.1f} RPG  {s.spg:z.1f} SPG  {s.bpg:z.1f} BPG",
                         "RPG   SPG   BPG")
 
             elif page == 2:
@@ -4984,10 +4984,10 @@ class CommissionerGame:
                         name  = pid_to_name.get(pid, f"P{pid}")
                         tname = pid_to_team.get(pid, "—")
                         gp    = career_games[pid]
-                        fg3_str = (f"{career_fgm3[pid]/career_fga3[pid]:.1%}"
+                        fg3_str = (f"{career_fgm3[pid]/career_fga3[pid]:z.1%}"
                                    if career_fga3[pid] else "  —  ")
                         print(f"  {name:<{_PW(22)}} {MUTED}{tname:<{_NW(18)}}{RESET}  "
-                              f"{career_ppg(pid):>5.1f}  {career_fg(pid):>5.1%}  "
+                              f"{career_ppg(pid):>z5.1f}  {career_fg(pid):>z5.1%}  "
                               f"{fg3_str:>5}  {gp}")
 
                     print(f"\n  {BOLD}Career Rebounds / Steals / Blocks (min 10 games){RESET}")
@@ -4999,8 +4999,8 @@ class CommissionerGame:
                         tname = pid_to_team.get(pid, "—")
                         gp    = career_games[pid]
                         print(f"  {name:<{_PW(22)}} {MUTED}{tname:<{_NW(18)}}{RESET}  "
-                              f"{career_rpg(pid):>5.1f}  {career_spg(pid):>5.1f}  "
-                              f"{career_bpg(pid):>5.1f}  {gp}")
+                              f"{career_rpg(pid):>z5.1f}  {career_spg(pid):>z5.1f}  "
+                              f"{career_bpg(pid):>z5.1f}  {gp}")
 
 
             divider()
@@ -5046,7 +5046,7 @@ class CommissionerGame:
             # Happiness color
             h = owner.happiness
             h_c = GREEN if h >= 0.65 else (GOLD if h >= 0.40 else RED)
-            h_lbl = f"{h_c}{h:.0%}{RESET}"
+            h_lbl = f"{h_c}{h:z.0%}{RESET}"
 
             # Competence (hidden, shown as bar)
             comp = owner.competence
@@ -5056,7 +5056,7 @@ class CommissionerGame:
             # Profit/loss
             profit = owner.last_net_profit
             p_c = GREEN if profit >= 0 else RED
-            p_str = f"{p_c}{profit:>+7.1f}M{RESET}"
+            p_str = f"{p_c}{profit:>+z7.1f}M{RESET}"
 
             # Threat level
             threat = owner.threat_level
@@ -5072,7 +5072,7 @@ class CommissionerGame:
                   f"{comp_c}{comp_bars}{RESET}  "
                   f"{p_str}  "
                   f"{t_c}{threat_lbl:<10}{RESET}  "
-                  f"{re_c}{rev_eff:.0%}{RESET}")
+                  f"{re_c}{rev_eff:z.0%}{RESET}")
 
         # League-wide summary
         divider()
@@ -5085,9 +5085,9 @@ class CommissionerGame:
             watching  = sum(1 for o in owners if o.threat_level == 1)
             h_c = GREEN if avg_h >= 0.60 else (GOLD if avg_h >= 0.40 else RED)
             p_c = GREEN if total_profit >= 0 else RED
-            print(f"\n  Avg owner happiness:  {h_c}{avg_h:.0%}{RESET}   "
-                  f"Avg competence: {avg_c:.0%}   "
-                  f"League P&L: {p_c}{total_profit:+.1f}M{RESET}")
+            print(f"\n  Avg owner happiness:  {h_c}{avg_h:z.0%}{RESET}   "
+                  f"Avg competence: {avg_c:z.0%}   "
+                  f"League P&L: {p_c}{total_profit:+z.1f}M{RESET}")
             if demanding or watching:
                 print(f"  {RED}{demanding} demanding{RESET}  ·  {GOLD}{watching} watching{RESET}")
 
@@ -5134,7 +5134,7 @@ class CommissionerGame:
 
             h     = coach.happiness
             h_c   = GREEN if h >= 0.65 else (GOLD if h >= 0.40 else RED)
-            h_lbl = f"{h_c}{h:.0%}{RESET}"
+            h_lbl = f"{h_c}{h:z.0%}{RESET}"
 
             ortg_delta = mods["ortg_mod"]
             drtg_delta = mods["drtg_mod"]
@@ -5150,9 +5150,9 @@ class CommissionerGame:
             print(f"  {tname:<{_TW(24)}} {coach.name:<{_CW(22)}} {CYAN}{arch_s:<11}{RESET} "
                   f"{flex_lbl:<9} {hor_lbl:<10} "
                   f"{coach.tenure:>3}  {coy_lbl}  {h_lbl}  "
-                  f"{o_c}{ortg_delta:>+5.1f}{RESET}  "
-                  f"{d_c}{drtg_delta:>+5.1f}{RESET}  "
-                  f"{n_c}{net_delta:>+5.1f}{RESET}  "
+                  f"{o_c}{ortg_delta:>+z5.1f}{RESET}  "
+                  f"{d_c}{drtg_delta:>+z5.1f}{RESET}  "
+                  f"{n_c}{net_delta:>+z5.1f}{RESET}  "
                   f"{seat_lbl}{fp_lbl}")
 
         # League-wide coaching summary
@@ -5168,8 +5168,8 @@ class CommissionerGame:
             from collections import Counter as _Counter
             arch_dist = _Counter(c.archetype for c in coaches)
             h_c = GREEN if avg_h >= 0.65 else (GOLD if avg_h >= 0.45 else RED)
-            print(f"\n  Avg happiness: {h_c}{avg_h:.0%}{RESET}   "
-                  f"Avg tenure: {avg_ten:.1f} yrs   "
+            print(f"\n  Avg happiness: {h_c}{avg_h:z.0%}{RESET}   "
+                  f"Avg tenure: {avg_ten:z.1f} yrs   "
                   f"On hot seat: {RED if hot_n else MUTED}{hot_n}{RESET}   "
                   f"Ex-players coaching: {fp_n}")
             arch_str = "  ".join(
@@ -5189,7 +5189,7 @@ class CommissionerGame:
                 arch_s   = _ARCH_SHORT.get(coy.archetype, coy.archetype)
                 fp_tag   = f" {MUTED}(ex-player){RESET}" if coy.former_player else ""
                 print(f"  {MUTED}Szn {s_num:>3}{RESET}  {GOLD}{coy.name:<{_CW(22)}}{RESET}  "
-                      f"{ctname:<{_TW(20)}}  {CYAN}{arch_s:<10}{RESET}  {GOLD}+{delta:.1f} NR{RESET}{fp_tag}")
+                      f"{ctname:<{_TW(20)}}  {CYAN}{arch_s:<10}{RESET}  {GOLD}+{delta:z.1f} NR{RESET}{fp_tag}")
 
         press_enter()
 
@@ -5322,7 +5322,7 @@ class CommissionerGame:
             legit_hit = 0.10
             self._treasury    = max(0.0, self._treasury - cost)
             league.legitimacy = max(0.0, league.legitimacy - legit_hit)
-            print(f"  Treasury: {RED}−${cost:.0f}M{RESET}   Legitimacy: {RED}−{legit_hit:.0%}{RESET}")
+            print(f"  Treasury: {RED}−${cost:z.0f}M{RESET}   Legitimacy: {RED}−{legit_hit:z.0%}{RESET}")
             absorbed = league._absorb_rival_teams(sn, random.randint(2, 4),
                                                   pick_nickname=self._pick_team_nickname)
             if absorbed:
@@ -5360,14 +5360,14 @@ class CommissionerGame:
         print(f"\n  {BOLD}{rival.name}  ({rival.short_name}){RESET}  {MUTED}External Investors{RESET}")
         print(f"  Active since season {rival.formed_season}  ·  "
               f"{rival.seasons_active} season{'s' if rival.seasons_active != 1 else ''} in operation")
-        print(f"  Strength: {strength_c}{sl}  ({rival.strength:.0%}){RESET}")
+        print(f"  Strength: {strength_c}{sl}  ({rival.strength:z.0%}){RESET}")
         print(f"  Funding:  {fc}{fl}{RESET}")
         if rival.season_records:
             rec = rival.season_records[-1]
             print(f"\n  {MUTED}This season's {rival.short_name} champion:{RESET}  {rec.champion}")
             if rec.notable_players:
                 top = rec.notable_players[0]
-                print(f"  {MUTED}Scoring leader:{RESET}  {top[0]}  {MUTED}({top[1]}){RESET}  {top[2]:.1f} PPG")
+                print(f"  {MUTED}Scoring leader:{RESET}  {top[0]}  {MUTED}({top[1]}){RESET}  {top[2]:z.1f} PPG")
         if rival.intel_events:
             _, last_intel = rival.intel_events[-1]
             print(f"\n  {MUTED}Latest intel:{RESET}  {last_intel[:80]}{'…' if len(last_intel) > 80 else ''}")
@@ -5377,12 +5377,12 @@ class CommissionerGame:
 
         options = [
             f"Monitor           {MUTED}do nothing · rival grows further{RESET}",
-            f"Wage talent war   {MUTED}${cfg.rival_talent_war_cost_min:.0f}–${cfg.rival_talent_war_cost_max:.0f}M · weakens rival FA pull{RESET}",
-            f"Legal & media     {MUTED}−{cfg.rival_legal_pressure_legit_cost:.0%} legitimacy · slows rival growth{RESET}",
+            f"Wage talent war   {MUTED}${cfg.rival_talent_war_cost_min:z.0f}–${cfg.rival_talent_war_cost_max:z.0f}M · weakens rival FA pull{RESET}",
+            f"Legal & media     {MUTED}−{cfg.rival_legal_pressure_legit_cost:z.0%} legitimacy · slows rival growth{RESET}",
         ]
         if rival.strength <= cfg.rival_merger_offer_max_strength:
             options.append(
-                f"Broker merger     {MUTED}${cfg.rival_brokered_merger_cost_min:.0f}–${cfg.rival_brokered_merger_cost_max:.0f}M · dissolves rival, absorbs teams{RESET}"
+                f"Broker merger     {MUTED}${cfg.rival_brokered_merger_cost_min:z.0f}–${cfg.rival_brokered_merger_cost_max:z.0f}M · dissolves rival, absorbs teams{RESET}"
             )
         options.append(f"{MUTED}Skip (monitor){RESET}")
 
@@ -5398,13 +5398,13 @@ class CommissionerGame:
         if legit_cost > 0: league.legitimacy = max(0.0, league.legitimacy - legit_cost)
 
         print(f"\n  {summary}")
-        if cost > 0:       print(f"  {RED}Treasury: −${cost:.0f}M{RESET}")
-        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:.0%}{RESET}")
+        if cost > 0:       print(f"  {RED}Treasury: −${cost:z.0f}M{RESET}")
+        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:z.0%}{RESET}")
 
         if league.rival_league and league.rival_league.active:
             pull_pct = league.rival_league.rival_fa_pull
             if pull_pct >= 0.10:
-                print(f"\n  {GOLD}⚠ The {rival.short_name} is siphoning ~{pull_pct:.0%} of the free agent pool.{RESET}")
+                print(f"\n  {GOLD}⚠ The {rival.short_name} is siphoning ~{pull_pct:z.0%} of the free agent pool.{RESET}")
         press_enter()
 
     def _handle_rival_b_decision(self, rival, sn: int) -> None:
@@ -5423,7 +5423,7 @@ class CommissionerGame:
         print(f"\n  {BOLD}{rival.name}  ({rival.short_name}){RESET}  {MUTED}Owner Defection{RESET}")
         print(f"  Ringleader: {RED}{rival.ringleader_owner_name}{RESET}")
         print(f"  Defected franchises: {len(rival.teams)}")
-        print(f"  Strength: {strength_c}{sl}  ({rival.strength:.0%}){RESET}")
+        print(f"  Strength: {strength_c}{sl}  ({rival.strength:z.0%}){RESET}")
         if rival.defected_team_names:
             print(f"  {MUTED}Teams out:{RESET}  " + ", ".join(rival.defected_team_names[:4]))
         if rival.season_records:
@@ -5438,8 +5438,8 @@ class CommissionerGame:
 
         options = [
             f"Monitor              {MUTED}wait and watch · rival grows{RESET}",
-            f"Negotiate return     {MUTED}${cfg.rival_b_win_back_cost_min:.0f}–${cfg.rival_b_win_back_cost_max:.0f}M · −{cfg.rival_b_win_back_legit_cost:.0%} legitimacy · try to bring teams back{RESET}",
-            f"Legal & media        {MUTED}−{cfg.rival_legal_pressure_legit_cost:.0%} legitimacy · weakens their operation{RESET}",
+            f"Negotiate return     {MUTED}${cfg.rival_b_win_back_cost_min:z.0f}–${cfg.rival_b_win_back_cost_max:z.0f}M · −{cfg.rival_b_win_back_legit_cost:z.0%} legitimacy · try to bring teams back{RESET}",
+            f"Legal & media        {MUTED}−{cfg.rival_legal_pressure_legit_cost:z.0%} legitimacy · weakens their operation{RESET}",
             f"Emergency expansion  {MUTED}fill gaps — use expansion tool after this screen{RESET}",
             f"{MUTED}Skip (monitor){RESET}",
         ]
@@ -5452,8 +5452,8 @@ class CommissionerGame:
         if legit_cost > 0: league.legitimacy = max(0.0, league.legitimacy - legit_cost)
 
         print(f"\n  {summary}")
-        if cost > 0:       print(f"  {RED}Treasury: −${cost:.0f}M{RESET}")
-        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:.0%}{RESET}")
+        if cost > 0:       print(f"  {RED}Treasury: −${cost:z.0f}M{RESET}")
+        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:z.0%}{RESET}")
         press_enter()
 
     def _handle_rival_c_decision(self, rival, sn: int) -> None:
@@ -5470,18 +5470,18 @@ class CommissionerGame:
         seasons_out = rival.seasons_active
 
         print(f"\n  {BOLD}{rival.name}  ({rival.short_name}){RESET}  {MUTED}Player Walkout{RESET}")
-        print(f"  Circuit strength: {strength_c}{sl}  ({rival.strength:.0%}){RESET}  "
-              f"{MUTED}(decays −{abs(cfg.rival_c_player_circuit_decay):.0%}/season){RESET}")
+        print(f"  Circuit strength: {strength_c}{sl}  ({rival.strength:z.0%}){RESET}  "
+              f"{MUTED}(decays −{abs(cfg.rival_c_player_circuit_decay):z.0%}/season){RESET}")
         print(f"  Season{'s' if seasons_out != 1 else ''} without regular players: {RED}{seasons_out}{RESET}")
-        print(f"  {MUTED}Fan engagement −{abs(cfg.rival_c_fan_engagement_penalty):.0%} and legitimacy "
-              f"−{abs(cfg.rival_c_legitimacy_penalty):.0%} per season of replacement ball.{RESET}")
+        print(f"  {MUTED}Fan engagement −{abs(cfg.rival_c_fan_engagement_penalty):z.0%} and legitimacy "
+              f"−{abs(cfg.rival_c_legitimacy_penalty):z.0%} per season of replacement ball.{RESET}")
 
         if rival.season_records:
             rec = rival.season_records[-1]
             print(f"\n  {MUTED}Player circuit this season — Champion:{RESET}  {rec.champion}")
             if rec.notable_players:
                 top = rec.notable_players[0]
-                print(f"  {MUTED}Top scorer:{RESET}  {top[0]}  {top[2]:.1f} PPG")
+                print(f"  {MUTED}Top scorer:{RESET}  {top[0]}  {top[2]:z.1f} PPG")
         if rival.intel_events:
             _, last_intel = rival.intel_events[-1]
             print(f"  {MUTED}Latest:{RESET}  {last_intel[:80]}{'…' if len(last_intel) > 80 else ''}")
@@ -5491,8 +5491,8 @@ class CommissionerGame:
 
         options = [
             f"Hold firm            {MUTED}another season of replacement ball · engagement & legitimacy keep falling{RESET}",
-            f"Full concessions     {MUTED}−{cfg.rival_c_concession_legit_min:.0%}–{cfg.rival_c_concession_legit_max:.0%} legitimacy · players return happier · walkout ends{RESET}",
-            f"Partial deal         {MUTED}−{cfg.rival_c_concession_legit_min:.0%} legitimacy · players return unhappy · walkout ends{RESET}",
+            f"Full concessions     {MUTED}−{cfg.rival_c_concession_legit_min:z.0%}–{cfg.rival_c_concession_legit_max:z.0%} legitimacy · players return happier · walkout ends{RESET}",
+            f"Partial deal         {MUTED}−{cfg.rival_c_concession_legit_min:z.0%} legitimacy · players return unhappy · walkout ends{RESET}",
         ]
         idx = choose(options, default=2)
         action_map = {0: "hold_firm", 1: "concede", 2: "partial"}
@@ -5503,7 +5503,7 @@ class CommissionerGame:
         if legit_cost > 0: league.legitimacy = max(0.0, league.legitimacy - legit_cost)
 
         print(f"\n  {summary}")
-        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:.0%}{RESET}")
+        if legit_cost > 0: print(f"  {RED}Legitimacy: −{legit_cost:z.0%}{RESET}")
         if action == "hold_firm" and league.rival_league and league.rival_league.active:
             print(f"  {MUTED}Season {sn + 1} will run with replacement rosters.{RESET}")
         press_enter()
@@ -5551,17 +5551,17 @@ class CommissionerGame:
                     bar_c  = RED if r.strength >= 0.70 else (GOLD if r.strength >= 0.50 else CYAN)
                     bar    = f"{bar_c}{'█' * filled}{'░' * (20 - filled)}{RESET}"
                     decay_note = f"  {MUTED}(degrades naturally){RESET}" if r.formation_type == "walkout" else ""
-                    print(f"  Strength  {bar}  {strength_c}{sl}  ({r.strength:.0%}){RESET}{decay_note}")
+                    print(f"  Strength  {bar}  {strength_c}{sl}  ({r.strength:z.0%}){RESET}{decay_note}")
                     if r.formation_type != "walkout":
                         print(f"  Funding   {fc}{fl}{RESET}")
                     if r.rival_fa_pull > 0:
-                        print(f"  FA pull   {MUTED}{r.rival_fa_pull:.0%} of free agent pool per offseason{RESET}")
+                        print(f"  FA pull   {MUTED}{r.rival_fa_pull:z.0%} of free agent pool per offseason{RESET}")
                     print()
                     print(f"  {BOLD}Teams  ({len(r.teams)}){RESET}")
                     for t in r.teams:
                         tc = GOLD if t.strength >= 0.60 else (CYAN if t.strength >= 0.35 else MUTED)
                         print(f"    {tc}·{RESET}  {t.name:<{_TW(28)}}  "
-                              f"strength {tc}{t.strength:.0%}{RESET}")
+                              f"strength {tc}{t.strength:z.0%}{RESET}")
                     if r.intel_events:
                         print(f"\n  {BOLD}Recent intel{RESET}")
                         for ev_sn, msg in r.intel_events[-3:]:
@@ -5590,14 +5590,14 @@ class CommissionerGame:
                         total = w + l
                         pct   = w / total if total else 0.0
                         rank_c = GOLD if i == 0 else (CYAN if i < 4 else MUTED)
-                        print(f"  {rank_c}{tname:<{_TW(30)}}{RESET}  {w:>3}  {l:>3}  {pct:>5.1%}")
+                        print(f"  {rank_c}{tname:<{_TW(30)}}{RESET}  {w:>3}  {l:>3}  {pct:>z5.1%}")
                     print(f"\n  {GOLD}Champion:{RESET}  {latest.champion}")
                     if latest.notable_players:
                         print(f"\n  {BOLD}Top scorers{RESET}")
                         print(f"  {MUTED}{'Player':<{_PW(26)}} {'Team':<{_TW(26)}} {'PPG':>5}{RESET}")
                         divider()
                         for pname, tname, ppg in latest.notable_players:
-                            print(f"  {pname:<{_PW(26)}} {MUTED}{tname:<{_TW(26)}}{RESET}  {ppg:>5.1f}")
+                            print(f"  {pname:<{_PW(26)}} {MUTED}{tname:<{_TW(26)}}{RESET}  {ppg:>z5.1f}")
 
                     print(f"\n  {BOLD}All-time {r.short_name} champions{RESET}")
                     for rec in r.season_records:
@@ -5617,7 +5617,7 @@ class CommissionerGame:
                             # Estimate strength at that season from cumulative deltas
                             sc = (RED  if rec.strength_delta > 0.05 else
                                   GREEN if rec.strength_delta < -0.05 else MUTED)
-                            delta_str = f"{sc}{rec.strength_delta:>+.3f}{RESET}"
+                            delta_str = f"{sc}{rec.strength_delta:>+z.3f}{RESET}"
                             print(f"  S{rec.season:<6}  {'—':>10}  {delta_str:>8}")
                     if r.intel_events:
                         print(f"\n  {BOLD}All intel events{RESET}")
@@ -5792,7 +5792,7 @@ class CommissionerGame:
             print(f"\n  {BOLD}{tname}{RESET} — coaching seat open")
             print(f"  {MUTED}Outgoing:{RESET}  {fired_name}  [{vacancy_label}]")
             print(f"  {MUTED}Owner:{RESET}  {owner_name}  ·  {owner_mot}")
-            print(f"  {MUTED}Owner mood:{RESET}  {h_c}{owner_h:.0%}{RESET}  "
+            print(f"  {MUTED}Owner mood:{RESET}  {h_c}{owner_h:z.0%}{RESET}  "
                   f"{MUTED}(shapes who they'll accept){RESET}")
 
             # ── Available pool ────────────────────────────────────────────────
@@ -5901,12 +5901,12 @@ class CommissionerGame:
                     c_rpg = career_reb / career_games
                     c_spg = career_stl / career_games
                     c_bpg = career_blk / career_games
-                    stat_line = (f"  {c_ppg:.1f} PPG  {c_fg:.1%} FG  "
-                                 f"{c_rpg:.1f} RPG  {c_spg:.1f} SPG  {c_bpg:.1f} BPG")
+                    stat_line = (f"  {c_ppg:z.1f} PPG  {c_fg:z.1%} FG  "
+                                 f"{c_rpg:z.1f} RPG  {c_spg:z.1f} SPG  {c_bpg:z.1f} BPG")
                 else:
                     stat_line = ""
                 print(f"     Career: {p.seasons_played} seasons{stat_line}  "
-                      f"Peak ORtg {p.peak_ortg:+.1f}  DRtg {p.peak_drtg:+.1f}")
+                      f"Peak ORtg {p.peak_ortg:+z.1f}  DRtg {p.peak_drtg:+z.1f}")
             press_enter()
 
         # ── Star FA events ────────────────────────────────────────────────────
@@ -6044,7 +6044,7 @@ class CommissionerGame:
             for p in sorted(retiring_notable, key=lambda x: -x.peak_overall):
                 tc     = GOLD if p.ceiling_tier == TIER_ELITE else CYAN
                 ps     = season.player_stats.get(p.player_id)
-                ppg_s  = (f"  {MUTED}{ps.ppg:.1f} PPG  {ps.rpg:.1f} RPG  {ps.spg:.1f} SPG  {ps.bpg:.1f} BPG{RESET}"
+                ppg_s  = (f"  {MUTED}{ps.ppg:z.1f} PPG  {ps.rpg:z.1f} RPG  {ps.spg:z.1f} SPG  {ps.bpg:z.1f} BPG{RESET}"
                           if (ps and ps.games > 0) else "")
                 age_s  = f"Age {p.age}"
                 print(f"  {tc}{'★' if p.ceiling_tier==TIER_ELITE else '·'}  {p.name:<{_PW(22)}}{RESET}"
@@ -6142,7 +6142,7 @@ class CommissionerGame:
             if rival and rival.active:
                 strength_c = RED if rival.strength >= 0.70 else (GOLD if rival.strength >= 0.50 else CYAN)
                 print(f"  {strength_c}⚔{RESET}  {BOLD}{rival.name}{RESET}  "
-                      f"{strength_c}{rival_strength_label(rival.strength)}  ({rival.strength:.0%}){RESET}")
+                      f"{strength_c}{rival_strength_label(rival.strength)}  ({rival.strength:z.0%}){RESET}")
             if rival_notice:
                 rname, n_gone = rival_notice
                 print(f"  {GOLD}⚔{RESET}  {rname} signed {GOLD}{n_gone} free agent{'s' if n_gone != 1 else ''}{RESET} from your pool")
@@ -6198,7 +6198,7 @@ class CommissionerGame:
         print(f"\n  {happiness_emoji(player.happiness)} {tier_c}{BOLD}{player.name}{RESET}  "
               f"{MUTED}{player.position} · Age {player.age} · "
               f"Ceiling {player.ceiling_tier} · {player.career_length - player.seasons_played} seasons left{RESET}\n"
-              f"  ORtg {player.ortg_contrib:+.1f}  DRtg {player.drtg_contrib:+.1f}  "
+              f"  ORtg {player.ortg_contrib:+z.1f}  DRtg {player.drtg_contrib:+z.1f}  "
               f"{player.trend}  Motivation: {mot_c}{player.motivation}{RESET}\n")
 
         print(f"  {'Destination':<28}  {'Market':>6}  {'Net':>5}  {'Odds':>5}  {'Coach draw':>10}  Notes")
@@ -6213,18 +6213,18 @@ class CommissionerGame:
                 draw  = t.coach.compute_modifiers()["fa_draw"]
                 draw_c = GREEN if draw > 0 else (RED if draw < 0 else MUTED)
                 arch_short = ARCHETYPE_LABELS.get(t.coach.archetype, "")[:10]
-                draw_str = f"{draw_c}{draw:>+.2f}{RESET} {MUTED}{arch_short}{RESET}"
+                draw_str = f"{draw_c}{draw:>+z.2f}{RESET} {MUTED}{arch_short}{RESET}"
             else:
                 draw_str = f"{MUTED}  no coach{RESET}"
             print(f"  {CYAN}[{i}]{RESET} {t.franchise_at(sn).name:<{_TW(28)}}  "
-                  f"{t.franchise.effective_metro:>6.1f}  {net:>+5.1f}  {pct:>4.0f}%  "
+                  f"{t.franchise.effective_metro:>z6.1f}  {net:>+z5.1f}  {pct:>z4.0f}%  "
                   f"  {draw_str:<10}  "
                   f"{MUTED}{league.teams[0].slot_label(slot)} slot open{RESET}")
 
         legit = league.legitimacy
         legit_c = RED if legit < 0.50 else MUTED
-        print(f"\n  {MUTED}Treasury: ${self._treasury:.0f}M  ·  "
-              f"Legitimacy: {legit_c}{legit:.0%}{RESET}")
+        print(f"\n  {MUTED}Treasury: ${self._treasury:z.0f}M  ·  "
+              f"Legitimacy: {legit_c}{legit:z.0%}{RESET}")
         if legit < 0.50:
             print(f"  {RED}⚠ Low legitimacy — rival leagues gain strength faster "
                   f"and fan trust erodes each season.{RESET}")
@@ -6237,11 +6237,11 @@ class CommissionerGame:
         for i, t in enumerate(dest_list[:3], 1):
             if can_nudge:
                 options.append(f"Nudge → {t.franchise_at(sn).name:<{_TW(24)}}  "
-                                f"{MUTED}Cost: ${NUDGE_COST:.0f}M  Leg: -{NUDGE_LEG:.0%}{RESET}")
+                                f"{MUTED}Cost: ${NUDGE_COST:z.0f}M  Leg: -{NUDGE_LEG:z.0%}{RESET}")
                 handlers.append(("nudge", t))
             if can_rig:
                 options.append(f"{RED}Rig{RESET}   → {t.franchise_at(sn).name:<{_TW(24)}}  "
-                                f"{MUTED}Cost: ${RIG_COST:.0f}M  Leg: -{RIG_LEG:.0%}{RESET}")
+                                f"{MUTED}Cost: ${RIG_COST:z.0f}M  Leg: -{RIG_LEG:z.0%}{RESET}")
                 handlers.append(("rig", t))
         options.append(f"{MUTED}No intervention — let it play out{RESET}")
         handlers.append(("none", None))
@@ -6354,7 +6354,7 @@ class CommissionerGame:
             gen = f" {GOLD}★{RESET}" if getattr(p, 'generational', False) else ""
             print(f"  {i:>2}. {tc}{p.name:<{_PW(22)}}{RESET}{gen} {p.position:<6} {p.age:>3}  "
                   f"{tc}{p.ceiling_tier:<7}{RESET}  "
-                  f"{p.ortg_contrib:>+5.1f}  {p.drtg_contrib:>+5.1f}  "
+                  f"{p.ortg_contrib:>+z5.1f}  {p.drtg_contrib:>+z5.1f}  "
                   f"{p.preferred_zone:<6}  {p.motivation}")
 
         # Show draft order (flag tanking teams)
@@ -6383,7 +6383,7 @@ class CommissionerGame:
                 bumped = picking_teams.pop(val)
                 picking_teams.insert(rigs_used, bumped)
                 print(f"  {GREEN}✓ {bumped.franchise_at(sn).name} moved to pick #{rigs_used + 1}.  "
-                      f"(-${cost:.0f}M, legitimacy -2%){RESET}")
+                      f"(-${cost:z.0f}M, legitimacy -2%){RESET}")
                 rigs_used += 1
             else:
                 break
@@ -6455,7 +6455,7 @@ class CommissionerGame:
             if team.market_engagement < 0.08:
                 flags.append(
                     f"{MUTED}↘{RESET}  {team.franchise.city} engagement at "
-                    f"{RED}{team.market_engagement:.0%}{RESET} — well below baseline"
+                    f"{RED}{team.market_engagement:z.0%}{RESET} — well below baseline"
                 )
 
         # Hot-seat coach alerts
@@ -6494,7 +6494,7 @@ class CommissionerGame:
             sl = rival_strength_label(rival.strength)
             flags.append(
                 f"{strength_c}⚔{RESET}  Rival league active: {BOLD}{rival.name}{RESET}  "
-                f"{strength_c}{sl}  ({rival.strength:.0%}){RESET}"
+                f"{strength_c}{sl}  ({rival.strength:z.0%}){RESET}"
             )
         # (Rival FA siphon now surfaced in the offseason recap screen)
 
@@ -7032,10 +7032,10 @@ class CommissionerGame:
             legit = league.legitimacy
             legit_color = GREEN if legit >= 0.8 else (GOLD if legit >= 0.5 else RED)
             print(f"\n  Popularity  {pop_bar(lp)}  ·  "
-                  f"Era: {era_label(meta)}  ({meta:+.3f})")
-            print(f"  Treasury    {treas_color}${self._treasury:.0f}M{RESET}  "
-                  f"{MUTED}(+${self._last_revenue:.0f}M revenue this season){RESET}")
-            print(f"  Legitimacy  {legit_color}{legit:.0%}{RESET}"
+                  f"Era: {era_label(meta)}  ({meta:+z.3f})")
+            print(f"  Treasury    {treas_color}${self._treasury:z.0f}M{RESET}  "
+                  f"{MUTED}(+${self._last_revenue:z.0f}M revenue this season){RESET}")
+            print(f"  Legitimacy  {legit_color}{legit:z.0%}{RESET}"
                   f"{MUTED}  — rises +2%/season, costs 8% per G7 intervention{RESET}")
             if league._talent_boost_seasons_left > 0:
                 print(f"  Talent      {GREEN}investment active "
@@ -7065,7 +7065,7 @@ class CommissionerGame:
                 risk_c   = GREEN if n_prev < 3 else (GOLD if n_prev < 6 else RED)
                 risk_lbl = "Low" if n_prev < 3 else ("Medium" if n_prev < 6 else "High")
                 options.append(
-                    desk_row("Rule change", "Leg:", f"-{leg_cost:.0%}", risk_c,
+                    desk_row("Rule change", "Leg:", f"-{leg_cost:z.0%}", risk_c,
                              risk_lbl, risk_c, "Strong", GOLD)
                     + (f"  {MUTED}({n_prev} prior changes){RESET}" if n_prev > 0 else "")
                 )
@@ -7193,11 +7193,11 @@ class CommissionerGame:
             p_c = RED if o.last_net_profit < 0 else MUTED
             h_c = RED if o.happiness < 0.40 else (GOLD if o.happiness < 0.55 else MUTED)
             print(f"  {t.franchise_at(sn).name:<{_TW(28)}} {o.name:<{_OW(22)}} "
-                  f"{p_c}{o.last_net_profit:>+7.1f}M{RESET}  "
-                  f"{t.market_engagement:>4.0%}  "
-                  f"{h_c}{o.happiness:>5.0%}{RESET}  {reason}")
+                  f"{p_c}{o.last_net_profit:>+z7.1f}M{RESET}  "
+                  f"{t.market_engagement:>z4.0%}  "
+                  f"{h_c}{o.happiness:>z5.0%}{RESET}  {reason}")
 
-        print(f"\n  Treasury available: {GREEN}${self._treasury:.0f}M{RESET}")
+        print(f"\n  Treasury available: {GREEN}${self._treasury:z.0f}M{RESET}")
 
         # ── Rich-owner resentment warning ─────────────────────────────────────
         if rich_teams and self._heavy_sharing_seasons >= 1:
@@ -7251,7 +7251,7 @@ class CommissionerGame:
         loss_total = sum(-t.owner.last_net_profit for t in loss_set if t.owner)
         n_other    = len(distress_set | crisis_set)
 
-        print(f"\n  {GREEN}{label} revenue sharing approved.{RESET}  ${pool:.0f}M distributed:\n")
+        print(f"\n  {GREEN}{label} revenue sharing approved.{RESET}  ${pool:z.0f}M distributed:\n")
         for t in sorted(all_recipients, key=lambda t: t.owner.last_net_profit if t.owner else 0):
             o = t.owner
             if t in loss_set and loss_total > 0:
@@ -7268,8 +7268,8 @@ class CommissionerGame:
             if o.threat_level == THREAT_LEAN and hap_boost >= 0.04:
                 o._seasons_unhappy = max(0, o._seasons_unhappy - 1)
             print(f"  {t.franchise_at(sn).name:<{_TW(28)}} {MUTED}receives{RESET} "
-                  f"{GREEN}+${share:.1f}M{RESET}  "
-                  f"{MUTED}owner mood +{hap_boost:.0%}{RESET}")
+                  f"{GREEN}+${share:z.1f}M{RESET}  "
+                  f"{MUTED}owner mood +{hap_boost:z.0%}{RESET}")
 
         # Rich-owner resentment for heavy sharing
         if is_heavy:
@@ -7280,7 +7280,7 @@ class CommissionerGame:
                       f"{MUTED}{len(rich_teams)} profitable owner"
                       f"{'s' if len(rich_teams)!=1 else ''} "
                       f"unhappy with continued redistribution "
-                      f"(mood -{hap_hit:.0%}){RESET}")
+                      f"(mood -{hap_hit:z.0%}){RESET}")
                 for t in rich_teams:
                     t.owner.happiness = max(0.0, t.owner.happiness - hap_hit)
         else:
@@ -7316,11 +7316,11 @@ class CommissionerGame:
 
         clear()
         header("RULE CHANGE", f"After Season {sn}")
-        print(f"\n  Era: {era_desc(meta)}  ({meta:+.3f})")
+        print(f"\n  Era: {era_desc(meta)}  ({meta:+z.3f})")
         era_seasons = getattr(league, '_meta_extreme_seasons', 0)
         if era_seasons >= 3:
             print(f"  {MUTED}Prolonged era — {era_seasons} consecutive seasons{RESET}")
-        print(f"\n  Legitimacy cost: {RED}-{leg_cost:.0%}{RESET}{extreme_tag}")
+        print(f"\n  Legitimacy cost: {RED}-{leg_cost:z.0%}{RESET}{extreme_tag}")
         print(f"  Fan reaction:    {pop_label}")
         if n_prev > 0:
             print(f"  {MUTED}({n_prev} rule change{'s' if n_prev!=1 else ''} already made — costs escalate){RESET}")
@@ -7384,8 +7384,8 @@ class CommissionerGame:
             ppg_col  = GREEN if ppg_chg > 0 else (RED if ppg_chg < 0 else MUTED)
             cap_tag  = f"  {RED}⚠ at cap{RESET}" if capped else (
                        f"  {GOLD}near cap{RESET}" if near_cap else "")
-            return (f"{new:+.3f}  {era_label(new)}  "
-                    f"{ppg_col}{ppg_sign}{ppg_chg:.1f} PPG{RESET}{cap_tag}",
+            return (f"{new:+z.3f}  {era_label(new)}  "
+                    f"{ppg_col}{ppg_sign}{ppg_chg:z.1f} PPG{RESET}{cap_tag}",
                     actual, capped)
 
         def _opt(label: str, delta: float) -> tuple[str, float]:
@@ -7398,8 +7398,8 @@ class CommissionerGame:
             ppg_sign = "+" if ppg_chg >= 0 else ""
             ppg_col  = GREEN if ppg_chg > 0 else (RED if ppg_chg < 0 else MUTED)
             return (f"{CYAN}Reset toward balance{RESET}  "
-                    f"{MUTED}→ ~{new:+.3f}  {era_label(new)}  "
-                    f"{ppg_col}{ppg_sign}{ppg_chg:.1f} PPG{RESET}",
+                    f"{MUTED}→ ~{new:+z.3f}  {era_label(new)}  "
+                    f"{ppg_col}{ppg_sign}{ppg_chg:z.1f} PPG{RESET}",
                     None)
 
         options = [
@@ -7443,9 +7443,9 @@ class CommissionerGame:
         season.meta_shock = True
 
         print(f"\n  {GREEN}Rule change applied.{RESET}  "
-              f"Meta: {old_meta:+.3f} → {league.league_meta:+.3f}  "
+              f"Meta: {old_meta:+z.3f} → {league.league_meta:+z.3f}  "
               f"{era_desc(league.league_meta)}")
-        print(f"  Legitimacy: -{total_leg:.0%}  ·  "
+        print(f"  Legitimacy: -{total_leg:z.0%}  ·  "
               f"Fan reaction: {pop_label}")
         press_enter()
 
@@ -7527,7 +7527,7 @@ class CommissionerGame:
         names = " & ".join(t.franchise_at(sn).name for t in chosen_teams)
         print(f"\n  {GREEN}Showcase hosted in {chosen_city}.{RESET}  {MUTED}{names}{RESET}")
         print(f"  Market engagement +5%  ·  League popularity +1%  ·  "
-              f"Treasury: {GREEN}${self._treasury:.0f}M{RESET}")
+              f"Treasury: {GREEN}${self._treasury:z.0f}M{RESET}")
         press_enter()
 
     def _do_invest_in_talent(self, season: Season):
@@ -7545,7 +7545,7 @@ class CommissionerGame:
               f"          Elite prospects: ~3% → ~13%  ·  High: ~15% → ~27%\n"
               f"          Mid/Low picks become noticeably rarer.\n")
         print(f"  Cost: {RED}$75M{RESET}  ·  Treasury after: "
-              f"{(GREEN if self._treasury-75 >= 0 else RED)}${self._treasury-75:.0f}M{RESET}\n")
+              f"{(GREEN if self._treasury-75 >= 0 else RED)}${self._treasury-75:z.0f}M{RESET}\n")
         # Constituency framing
         print(f"  {MUTED}─── decision context ──────────────────────────────────────────────{RESET}")
         print(f"  {GREEN}Benefits:{RESET}  {MUTED}winning-motivated owners  ·  small-market teams  ·  "
@@ -7565,7 +7565,7 @@ class CommissionerGame:
             self._treasury -= 75.0
             league.start_talent_investment(boost, 10)
             print(f"\n  {GREEN}Investment approved.{RESET}  Elite/High prospects will rise for 10 seasons.")
-            print(f"  Treasury: {GREEN}${self._treasury:.0f}M{RESET}")
+            print(f"  Treasury: {GREEN}${self._treasury:z.0f}M{RESET}")
             press_enter()
 
     def _do_format_review(self, season: Season):
@@ -7590,17 +7590,17 @@ class CommissionerGame:
 
             print(f"  {BOLD}Current format{RESET}\n")
             print(f"  Games per matchup     {CYAN}{gpp}×{RESET}  →  {gs}-game regular season")
-            print(f"  Playoff bracket       {CYAN}{po} teams{RESET}  ({po_pct:.0f}% qualify)")
+            print(f"  Playoff bracket       {CYAN}{po} teams{RESET}  ({po_pct:z.0f}% qualify)")
             print(f"  Series length         {CYAN}Best-of-{sl}{RESET}")
             print()
 
             # Health signals
             if po_pct > 60:
-                print(f"  {RED}⚠ {po_pct:.0f}% playoff rate is high — regular season wins feel cheap{RESET}")
+                print(f"  {RED}⚠ {po_pct:z.0f}% playoff rate is high — regular season wins feel cheap{RESET}")
             elif po_pct < 30:
-                print(f"  {GREEN}✓ {po_pct:.0f}% playoff rate — regular season games matter{RESET}")
+                print(f"  {GREEN}✓ {po_pct:z.0f}% playoff rate — regular season games matter{RESET}")
             else:
-                print(f"  {MUTED}Playoff rate {po_pct:.0f}% — reasonable{RESET}")
+                print(f"  {MUTED}Playoff rate {po_pct:z.0f}% — reasonable{RESET}")
 
             if gs < 20:
                 print(f"  {RED}⚠ Only {gs} games — high variance, standings may not reflect quality{RESET}")
@@ -7644,7 +7644,7 @@ class CommissionerGame:
                 for b in bracket_opts:
                     pct2 = b / n * 100
                     auto_tag = f"  {GOLD}← auto{RESET}" if b == auto_b else ""
-                    labels.append(f"{b} teams  {MUTED}({pct2:.0f}% qualify){RESET}{auto_tag}")
+                    labels.append(f"{b} teams  {MUTED}({pct2:z.0f}% qualify){RESET}{auto_tag}")
                 cur_idx = next((i for i, b in enumerate(bracket_opts) if b == po), 0)
                 pick = choose(labels, default=cur_idx)
                 cfg.playoff_teams_override = bracket_opts[pick]
@@ -7760,7 +7760,7 @@ class CommissionerGame:
         ctr_tag = f"  {RED}(expiring){RESET}" if player.contract_years_remaining <= 1 else ""
         print(f"\n  {happiness_emoji(player.happiness)} {BOLD}{player.name}{RESET}  "
               f"{MUTED}{player.position} · Age {player.age} · "
-              f"{player.motivation} · overall {player.overall:.1f}{RESET}")
+              f"{player.motivation} · overall {player.overall:z.1f}{RESET}")
         print(f"  {mood_c}{owner_happiness_label(player.happiness)}{RESET}  "
               f"{MUTED}Contract: {player.contract_years_remaining}yr remaining{RESET}"
               f"{ctr_tag}\n")
@@ -7783,7 +7783,7 @@ class CommissionerGame:
             star_hap = mods.get("star_hap", 0.0)
             if player.peak_overall >= 12 and abs(star_hap) >= 0.01:
                 sign = "+" if star_hap > 0 else ""
-                hap_note = f"  {MUTED}star happiness {sign}{star_hap:+.0%}/yr{RESET}"
+                hap_note = f"  {MUTED}star happiness {sign}{star_hap:+z.0%}/yr{RESET}"
             print(f"  Coach: {c.name}  {MUTED}{arch_lbl}{RESET}  "
                   f"{fit_c}{fit_label}{RESET}{hap_note}{hs_tag}\n")
 
@@ -7802,7 +7802,7 @@ class CommissionerGame:
             else:
                 ask_c = GOLD if lean == 'offensive' else CYAN
                 print(f"  {ask_c}Also asking:{RESET} Push toward a more {direction} era  "
-                      f"{MUTED}(meta now {meta:+.3f}){RESET}\n")
+                      f"{MUTED}(meta now {meta:+z.3f}){RESET}\n")
 
         # Options
         options = []
@@ -7828,7 +7828,7 @@ class CommissionerGame:
                 direction = "offensive" if lean == 'offensive' else "defensive"
                 options.append(
                     f"Honor rule change request  "
-                    f"{MUTED}Push {direction} · leg -{leg_cost:.0%} (30% discount){RESET}"
+                    f"{MUTED}Push {direction} · leg -{leg_cost:z.0%} (30% discount){RESET}"
                 )
                 actions.append("rule_change")
 
@@ -7878,7 +7878,7 @@ class CommissionerGame:
             player.happiness  = min(1.0, player.happiness  + 0.06)
             league.league_popularity = min(1.0, league.league_popularity + 0.005)
             print(f"\n  {GREEN}Done.{RESET} {player.name} featured in league marketing.  "
-                  f"Popularity +12%  ·  Happiness +6%  ·  Treasury: ${self._treasury:.0f}M")
+                  f"Popularity +12%  ·  Happiness +6%  ·  Treasury: ${self._treasury:z.0f}M")
             used_marketing = True
             press_enter()
 
@@ -7895,8 +7895,8 @@ class CommissionerGame:
             player.happiness = min(1.0, player.happiness + 0.05)
             direction = "offensive" if lean == 'offensive' else "defensive"
             print(f"\n  {GREEN}Rule change approved.{RESET}  "
-                  f"Meta: {meta:+.3f} → {league.league_meta:+.3f}  ({direction} push)")
-            print(f"  Legitimacy: -{leg_cost:.0%}  ·  {player.name} approves.")
+                  f"Meta: {meta:+z.3f} → {league.league_meta:+z.3f}  ({direction} push)")
+            print(f"  Legitimacy: -{leg_cost:z.0%}  ·  {player.name} approves.")
             press_enter()
 
         elif action == "pledge":
@@ -8041,7 +8041,7 @@ class CommissionerGame:
         print(f"\n  {BOLD}{owner.name}{RESET}  {MUTED}— {team.name} · {owner.motivation_label()}{RESET}")
         print(f"  Mood: {mood_c}{owner_happiness_label(owner.happiness)}{RESET}  "
               f"P&L: {(GREEN if owner.last_net_profit >= 0 else RED)}"
-              f"${owner.last_net_profit:+.1f}M{RESET}  "
+              f"${owner.last_net_profit:+z.1f}M{RESET}  "
               f"Tenure left: {owner.tenure_left} seasons\n")
 
         choice = choose([
@@ -8055,7 +8055,7 @@ class CommissionerGame:
                 self._treasury -= 5.0
                 owner.happiness = min(1.0, owner.happiness + 0.05)
                 print(f"\n  {GREEN}Done.{RESET} {owner.name} appreciates the attention.  "
-                      f"Mood +5%  ·  Treasury: ${self._treasury:.0f}M")
+                      f"Mood +5%  ·  Treasury: ${self._treasury:z.0f}M")
             else:
                 print(f"\n  {RED}Insufficient treasury (need $5M).{RESET}")
             press_enter()
@@ -8075,7 +8075,7 @@ class CommissionerGame:
                 flight_risk = star.happiness < 0.55 and star.motivation != "loyalty"
                 tag = f"{RED}flight risk{RESET}" if flight_risk else f"{GOLD}expiring{RESET}"
                 concerns.append(f"Franchise player contract: {tag}  "
-                                 f"{MUTED}(happiness {star.happiness:.0%}, "
+                                 f"{MUTED}(happiness {star.happiness:z.0%}, "
                                  f"{star.contract_years_remaining}yr left){RESET}")
             if star is not None and star.age >= 33:
                 concerns.append(f"Franchise player age: {GOLD}{star.age}{RESET}  "
@@ -8088,15 +8088,15 @@ class CommissionerGame:
 
             # Market signals
             if team.market_engagement < 0.12:
-                concerns.append(f"Market engagement: {RED}{team.market_engagement:.0%}{RESET}  "
+                concerns.append(f"Market engagement: {RED}{team.market_engagement:z.0%}{RESET}  "
                                  f"{MUTED}(below healthy baseline){RESET}")
             if team.popularity < 0.30:
-                concerns.append(f"Popularity: {RED}{team.popularity:.0%}{RESET}  "
+                concerns.append(f"Popularity: {RED}{team.popularity:z.0%}{RESET}  "
                                  f"{MUTED}(fan base is thin){RESET}")
 
             # P&L
             if owner.last_net_profit < 0:
-                concerns.append(f"P&L: {RED}${owner.last_net_profit:+.1f}M loss this season{RESET}")
+                concerns.append(f"P&L: {RED}${owner.last_net_profit:+z.1f}M loss this season{RESET}")
 
             if concerns:
                 print(f"  {MUTED}What {owner.pronoun} is thinking about:{RESET}\n")
@@ -8279,7 +8279,7 @@ class CommissionerGame:
                     owner.happiness = min(1.0, owner.happiness + 0.10)
                     print(f"  {GREEN}✓ Funded.{RESET} {team.franchise.city} is buzzing.")
                 else:
-                    print(f"  {RED}Insufficient treasury (${self._treasury:.0f}M).{RESET}")
+                    print(f"  {RED}Insufficient treasury (${self._treasury:z.0f}M).{RESET}")
                     owner.happiness = max(0.0, owner.happiness - 0.04)
             elif r == "2":
                 if self._treasury >= 4.0:
@@ -8579,10 +8579,10 @@ class CommissionerGame:
             print(f"\n  {GOLD}{coy.name}{RESET}  {MUTED}· {ctname} · {arch_lbl} "
                   f"· Year {coy.tenure}{RESET}{fp_note}")
             if season.coy_first_season:
-                print(f"  {MUTED}Best net rating in the league ({season.coy_delta:>+.1f}) — "
+                print(f"  {MUTED}Best net rating in the league ({season.coy_delta:>+z.1f}) — "
                       f"set the standard in the inaugural season.{RESET}")
             else:
-                print(f"  {MUTED}Net rating improved {season.coy_delta:>+.1f} pts — "
+                print(f"  {MUTED}Net rating improved {season.coy_delta:>+z.1f} pts — "
                       f"best turnaround in the league this season.{RESET}")
             if coy.coy_wins > 1:
                 print(f"  {GOLD}{coy.coy_wins}× Coach of the Year in their career. "
@@ -8627,8 +8627,8 @@ class CommissionerGame:
             f"{CYAN}{a}{RESET} ×{n}" for a, n in arch_dist.most_common()
         )
         print(f"\n  {arch_str}")
-        print(f"\n  Avg happiness {h_c}{avg_h:.0%}{RESET}  ·  "
-              f"Avg tenure {avg_ten:.1f} yrs  ·  "
+        print(f"\n  Avg happiness {h_c}{avg_h:z.0%}{RESET}  ·  "
+              f"Avg tenure {avg_ten:z.1f} yrs  ·  "
               f"Veteran coaches (4+ yrs) {veteran_coaches}  ·  "
               f"Hot seats {RED if hot_n else MUTED}{hot_n}{RESET}")
 
@@ -8673,7 +8673,7 @@ class CommissionerGame:
                 mood_c  = (GREEN if owner.happiness >= 0.55 else
                            GOLD  if owner.happiness >= 0.35 else RED)
                 pl_c    = GREEN if owner.last_net_profit >= 0 else RED
-                pl_str  = f"{pl_c}${owner.last_net_profit:+.1f}M{RESET}"
+                pl_str  = f"{pl_c}${owner.last_net_profit:+z.1f}M{RESET}"
                 mot_str = owner.motivation_label()
 
                 if owner.threat_level == THREAT_DEMAND:
@@ -8847,11 +8847,11 @@ class CommissionerGame:
         if bp_prob == 0.0:
             deny_label = f"{MUTED}Deny — first denial, no immediate breaking point risk{RESET}"
         elif bp_prob >= 0.60:
-            deny_label = f"{RED}Deny — {bp_prob:.0%} chance of breaking point{RESET}"
+            deny_label = f"{RED}Deny — {bp_prob:z.0%} chance of breaking point{RESET}"
         elif bp_prob >= 0.30:
-            deny_label = f"{GOLD}Deny — {bp_prob:.0%} chance of breaking point{RESET}"
+            deny_label = f"{GOLD}Deny — {bp_prob:z.0%} chance of breaking point{RESET}"
         else:
-            deny_label = f"{MUTED}Deny — {bp_prob:.0%} chance of breaking point{RESET}"
+            deny_label = f"{MUTED}Deny — {bp_prob:z.0%} chance of breaking point{RESET}"
         options.append(deny_label)
         actions.append(("deny", 0.0))
 
@@ -8859,7 +8859,7 @@ class CommissionerGame:
         avg_o, avg_d = _avg_ratings(league.teams)
         net = _rel_net(team.ortg, team.drtg, avg_o, avg_d)
         net_c = GREEN if net > 0 else (RED if net < 0 else MUTED)
-        print(f"  Net rating: {net_c}{net:+.1f}{RESET}  "
+        print(f"  Net rating: {net_c}{net:+z.1f}{RESET}  "
               f"Popularity: {pop_bar(team.popularity, 12)}  "
               f"Losing streak: {RED if team._consecutive_losing_seasons >= 3 else MUTED}"
               f"{team._consecutive_losing_seasons}{RESET}")
@@ -8876,7 +8876,7 @@ class CommissionerGame:
             elif owner.happiness < 0.45:
                 print(f"  {GOLD}Coach impact:{RESET} {MUTED}{c.name} is safe for now, "
                       f"but sustained owner pressure could put them on the hot seat.{RESET}")
-        print(f"  Treasury: {GREEN if self._treasury >= 15 else RED}${self._treasury:.0f}M{RESET}\n")
+        print(f"  Treasury: {GREEN if self._treasury >= 15 else RED}${self._treasury:z.0f}M{RESET}\n")
 
         choice = choose(options, "Commissioner Decision:", default=len(options) - 1)
         action, cost = actions[choice]
@@ -8894,7 +8894,7 @@ class CommissionerGame:
                 print(f"\n  {GREEN}Approved.{RESET} 3-season talent boost funded. "
                       f"{owner.name} is encouraged.")
             else:
-                print(f"\n  {RED}Insufficient treasury (need ${cost:.0f}M, have ${self._treasury:.0f}M).{RESET}")
+                print(f"\n  {RED}Insufficient treasury (need ${cost:z.0f}M, have ${self._treasury:z.0f}M).{RESET}")
                 owner.relocation_blocked += 1
             press_enter()
         elif action in ("subsidy", "community"):
@@ -8907,7 +8907,7 @@ class CommissionerGame:
                 owner._seasons_unhappy = max(0, owner._seasons_unhappy - 1)
                 print(f"\n  {GREEN}Payment made.{RESET} {owner.name} accepts the gesture — for now.")
             else:
-                print(f"\n  {RED}Insufficient treasury (need ${cost:.0f}M, have ${self._treasury:.0f}M).{RESET}")
+                print(f"\n  {RED}Insufficient treasury (need ${cost:z.0f}M, have ${self._treasury:z.0f}M).{RESET}")
                 owner.relocation_blocked += 1
             press_enter()
         elif action == "rebrand":
@@ -9044,9 +9044,9 @@ class CommissionerGame:
         for f in dest_list:
             pref_star  = f" {GOLD}⭐{RESET}" if _is_preferred(f) else "   "
             grudge     = league.market_grudges.get(f.city, 0.0)
-            grudge_note = (f"  {RED}⚠ grudge {grudge:.0%}{RESET}" if grudge > 0 else "")
+            grudge_note = (f"  {RED}⚠ grudge {grudge:z.0%}{RESET}" if grudge > 0 else "")
             dest_opts.append(
-                f"{pref_star} {f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:.1f}  draw {f.draw_factor:.2f}{RESET}"
+                f"{pref_star} {f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:z.1f}  draw {f.draw_factor:z.2f}{RESET}"
                 f"{grudge_note}"
             )
 
@@ -9155,12 +9155,12 @@ class CommissionerGame:
 
         # ── Option 1: Facilitate sale ─────────────────────────────────────────
         if can_facilitate:
-            prob_str = f"{accept_prob:.0%} chance they accept" if accept_prob < 1.0 else "guaranteed acceptance"
+            prob_str = f"{accept_prob:z.0%} chance they accept" if accept_prob < 1.0 else "guaranteed acceptance"
             sale_label = (f"Facilitate an immediate sale  "
-                          f"{MUTED}(${ BUYOUT_COST:.0f}M buyout incentive · {prob_str}){RESET}")
+                          f"{MUTED}(${ BUYOUT_COST:z.0f}M buyout incentive · {prob_str}){RESET}")
         else:
             sale_label = (f"{MUTED}Facilitate an immediate sale  "
-                          f"(need ${BUYOUT_COST:.0f}M — insufficient treasury){RESET}")
+                          f"(need ${BUYOUT_COST:z.0f}M — insufficient treasury){RESET}")
 
         print(f"  {CYAN}[1]{RESET}  {sale_label}")
         if can_facilitate:
@@ -9182,13 +9182,13 @@ class CommissionerGame:
             if accept_prob >= 1.0 or random.random() < accept_prob:
                 # Sale accepted
                 print(f"\n  {GREEN}{owner.name} accepts the offer.{RESET}  "
-                      f"Treasury: {GREEN}${self._treasury:.0f}M{RESET}")
+                      f"Treasury: {GREEN}${self._treasury:z.0f}M{RESET}")
                 press_enter()
                 self._handle_ownership_transition(team, owner, season, forced=True)
             else:
                 # Sale rejected — money spent, falls through to ringleader path
                 print(f"\n  {RED}{owner.name} rejected the offer — not interested in a quiet exit.{RESET}")
-                print(f"  {MUTED}Treasury: ${self._treasury:.0f}M  (buyout cost still spent){RESET}")
+                print(f"  {MUTED}Treasury: ${self._treasury:z.0f}M  (buyout cost still spent){RESET}")
                 print(f"  {MUTED}They remain for now. Watch next season's owner meeting.{RESET}")
                 press_enter()
                 league._ringleader_team_id        = team.team_id
@@ -9332,7 +9332,7 @@ class CommissionerGame:
             print(f"\n  {MUTED}Season length unchanged at {gs_next} games.{RESET}")
 
         po_auto = _playoff_count(n)
-        print(f"\n  {MUTED}Playoff bracket auto-recommendation: {po_auto} teams ({po_auto/n*100:.0f}% qualify){RESET}\n")
+        print(f"\n  {MUTED}Playoff bracket auto-recommendation: {po_auto} teams ({po_auto/n*100:z.0f}% qualify){RESET}\n")
 
         idx = choose([
             "Review & adjust format",
@@ -9367,10 +9367,10 @@ class CommissionerGame:
         for t in at_risk:
             print(f"  {RED}{t.franchise_at(sn).name:<{_TW(30)}}{RESET}  "
                   f"{MUTED}{t._consecutive_losing_seasons} losing seasons  "
-                  f"pop {t.popularity:.0%}{RESET}")
+                  f"pop {t.popularity:z.0%}{RESET}")
 
         if self._treasury < 20.0:
-            print(f"\n  {RED}Insufficient treasury ($20M per move, ${self._treasury:.0f}M available).{RESET}")
+            print(f"\n  {RED}Insufficient treasury ($20M per move, ${self._treasury:z.0f}M available).{RESET}")
             press_enter()
             return
 
@@ -9416,8 +9416,8 @@ class CommissionerGame:
   {RED}⚠  Popularity retained:{RESET} 40%  (vs 60% for a natural move)
   {RED}⚠  Market grudge:{RESET} {team.franchise.city} fans won't forgive easily
   {MUTED}Grudge decays ~8%/season, floors at 5% until a new team arrives.{RESET}
-  Net rating: {net_c}{net:>+5.1f}{RESET} vs league avg  ·  Market: {team.franchise.city} ({team.franchise.effective_metro:.1f}  draw {team.franchise.draw_factor:.2f})
-  Cost: {RED}$20M{RESET}  ·  Treasury after: {budget_color}${self._treasury-20:.0f}M{RESET}
+  Net rating: {net_c}{net:>+z5.1f}{RESET} vs league avg  ·  Market: {team.franchise.city} ({team.franchise.effective_metro:z.1f}  draw {team.franchise.draw_factor:z.2f})
+  Cost: {RED}$20M{RESET}  ·  Treasury after: {budget_color}${self._treasury-20:z.0f}M{RESET}
 """)
 
         # Roster context
@@ -9431,7 +9431,7 @@ class CommissionerGame:
                     tc = tier_colors.get(p.ceiling_tier, "")
                     print(f"  {MUTED}{lbl:<9}{RESET}{happiness_emoji(p.happiness)} "
                           f"{tc}{p.name:<{_PW(22)}}{RESET} {p.position:<5} "
-                          f"{p.ortg_contrib:>+5.1f}  {p.drtg_contrib:>+5.1f}")
+                          f"{p.ortg_contrib:>+z5.1f}  {p.drtg_contrib:>+z5.1f}")
                 else:
                     print(f"  {MUTED}{lbl:<9} — empty{RESET}")
         print()
@@ -9446,10 +9446,10 @@ class CommissionerGame:
             else:
                 size_note = ""
             grudge = league.market_grudges.get(f.city, 0.0)
-            grudge_note = (f"  {RED}⚠ grudge {grudge:.0%} — fans still bitter{RESET}"
+            grudge_note = (f"  {RED}⚠ grudge {grudge:z.0%} — fans still bitter{RESET}"
                            if grudge > 0 else "")
             dest_opts.append(
-                f"{f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:.1f}  draw {f.draw_factor:.2f}{RESET}"
+                f"{f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:z.1f}  draw {f.draw_factor:z.2f}{RESET}"
                 f"{size_note}{grudge_note}"
             )
         dest_opts.append(f"{MUTED}Do not relocate {fname}{RESET}")
@@ -9463,7 +9463,7 @@ class CommissionerGame:
             return
 
         if self._treasury < 20.0:
-            print(f"  {RED}Insufficient treasury ($20M required, ${self._treasury:.0f}M available).{RESET}")
+            print(f"  {RED}Insufficient treasury ($20M required, ${self._treasury:z.0f}M available).{RESET}")
             press_enter()
             return
 
@@ -9487,7 +9487,7 @@ class CommissionerGame:
         print(f"\n  {GREEN}Relocation approved.{RESET} "
               f"{old_franchise.name} → {new_franchise.name} from Season {sn + 1}.")
         print(f"  {RED}{old_city} fans are furious.{RESET} Grudge score: 100%  ·  "
-              f"Treasury: {GREEN}${self._treasury:.0f}M{RESET}")
+              f"Treasury: {GREEN}${self._treasury:z.0f}M{RESET}")
         print(f"  {MUTED}No relocated team may enter {old_city} until Season {sn + 4}.{RESET}")
         press_enter()
 
@@ -9549,8 +9549,8 @@ class CommissionerGame:
               f"  Bottom-2 finishes in streak: {RED}{team._bottom2_in_streak}{RESET}\n"
               f"  Current popularity         : {pop_bar(team.popularity, 12)}\n"
               f"  Market                     : {team.franchise.city} "
-              f"(market {team.franchise.effective_metro:.1f}  draw {team.franchise.draw_factor:.2f})\n"
-              f"  Net rating                 : {net_c}{net:>+5.1f}{RESET}  vs league avg\n")
+              f"(market {team.franchise.effective_metro:z.1f}  draw {team.franchise.draw_factor:z.2f})\n"
+              f"  Net rating                 : {net_c}{net:>+z5.1f}{RESET}  vs league avg\n")
 
         # Roster context
         tier_colors = {TIER_ELITE: GOLD, TIER_HIGH: CYAN, TIER_MID: "", TIER_LOW: MUTED}
@@ -9563,7 +9563,7 @@ class CommissionerGame:
                     tc = tier_colors.get(p.ceiling_tier, "")
                     print(f"  {MUTED}{lbl:<9}{RESET}{happiness_emoji(p.happiness)} "
                           f"{tc}{p.name:<{_PW(22)}}{RESET} {p.position:<5} "
-                          f"{p.ortg_contrib:>+5.1f}  {p.drtg_contrib:>+5.1f}")
+                          f"{p.ortg_contrib:>+z5.1f}  {p.drtg_contrib:>+z5.1f}")
                 else:
                     print(f"  {MUTED}{lbl:<9} — empty{RESET}")
         print()
@@ -9579,10 +9579,10 @@ class CommissionerGame:
             else:
                 size_note = ""
             grudge = league.market_grudges.get(f.city, 0.0)
-            grudge_note = (f"  {RED}⚠ grudge {grudge:.0%} — fans still bitter{RESET}"
+            grudge_note = (f"  {RED}⚠ grudge {grudge:z.0%} — fans still bitter{RESET}"
                            if grudge > 0 else "")
             dest_opts.append(
-                f"{f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:.1f}  draw {f.draw_factor:.2f}{RESET}"
+                f"{f.name:<{_TW(28)}} {MUTED}mkt {f.effective_metro:z.1f}  draw {f.draw_factor:z.2f}{RESET}"
                 f"{size_note}{grudge_note}"
             )
         # Surface any cities on relocation cooldown so commissioner knows why they're absent
@@ -9663,7 +9663,7 @@ class CommissionerGame:
         header("EXPANSION OPPORTUNITY", f"After Season {sn}")
         boom_str = f"  {GOLD}{BOLD}⚡ BOOM CONDITIONS — league is thriving!{RESET}\n" if boom else ""
         print(f"""
-{boom_str}  League popularity is {GREEN}{league.league_popularity:.0%}{RESET} — strong enough to support expansion.
+{boom_str}  League popularity is {GREEN}{league.league_popularity:z.0%}{RESET} — strong enough to support expansion.
   You can add up to {BOLD}{max_add}{RESET} franchise(s) now, or wait until next season.
 
   Available markets  {MUTED}Market = relative size · Draw = climate/entertainment/marketability{RESET}
@@ -9681,12 +9681,12 @@ class CommissionerGame:
                 new_pop  = inc_pop * 0.20
                 kept_pop = inc_pop * 0.80
                 # The split details go on their own line so the row never wraps
-                print(f"  {CYAN}[{i:2}]{RESET} {f.name:<{_TW(28)}} {metro:>5.1f}  {f.draw_factor:>4.2f}"
+                print(f"  {CYAN}[{i:2}]{RESET} {f.name:<{_TW(28)}} {metro:>z5.1f}  {f.draw_factor:>z4.2f}"
                       f"  {RED}⚠ splits {f.city} market{RESET}")
-                print(f"       {MUTED}{incumbent.franchise_at(sn).name} {inc_pop:.0%}→{kept_pop:.0%} · "
-                      f"new team starts ~{new_pop:.0%}{RESET}")
+                print(f"       {MUTED}{incumbent.franchise_at(sn).name} {inc_pop:z.0%}→{kept_pop:z.0%} · "
+                      f"new team starts ~{new_pop:z.0%}{RESET}")
             else:
-                print(f"  {CYAN}[{i:2}]{RESET} {f.name:<{_TW(28)}} {metro:>5.1f}  {f.draw_factor:>4.2f}")
+                print(f"  {CYAN}[{i:2}]{RESET} {f.name:<{_TW(28)}} {metro:>z5.1f}  {f.draw_factor:>z4.2f}")
 
         print(f"\n  {CYAN}[ 0]{RESET} {MUTED}Skip expansion this season{RESET}")
         print(f"  {MUTED}Enter = auto-select {max_add} random market(s){RESET}")
@@ -9855,7 +9855,7 @@ class CommissionerGame:
                      if league._work_stoppages > 0 else "")
         print(f"""
 {past_note}  The Players Association has demanded renegotiation.
-  Union sentiment: {mood_c}{mood.capitalize()}{RESET} — avg player happiness {mood_c}{avg_h:.0%}{RESET}
+  Union sentiment: {mood_c}{mood.capitalize()}{RESET} — avg player happiness {mood_c}{avg_h:z.0%}{RESET}
 
   {BOLD}{n_demands}{RESET} demand(s) on the table.
   Rejected demands raise work stoppage risk; counters split the difference.
@@ -10072,7 +10072,7 @@ class CommissionerGame:
         clear()
         header("RIVAL LEAGUE MERGER OFFER", f"After Season {sn}")
         print(f"""
-  {RED}League popularity has fallen to {league.league_popularity:.0%} — a rival league
+  {RED}League popularity has fallen to {league.league_popularity:z.0%} — a rival league
   has approached about a merger to consolidate the sport.{RESET}
 
   Absorbing their teams would immediately boost popularity
@@ -10084,7 +10084,7 @@ class CommissionerGame:
         top = candidates[:suggested]
         for f in top:
             sec = f"  {MUTED}(shares {f.city}){RESET}" if f.secondary else ""
-            print(f"  • {f.name:<{_TW(28)}} {MUTED}{f.city}, {f.effective_metro:.0f}{RESET}{sec}")
+            print(f"  • {f.name:<{_TW(28)}} {MUTED}{f.city}, {f.effective_metro:z.0f}{RESET}{sec}")
 
         choice = choose([
             f"Accept merger ({suggested} teams absorbed)",
