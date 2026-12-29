@@ -41,6 +41,7 @@ class Team:
         self._protected_until: int = 0
         self._rebrand_cooldown_until: int = 0   # season number after which rebrand is allowed again
         self._rebrand_season: int = 0           # season number of most recent rebrand (0 = never)
+        self._tanking_for_pick: bool = False    # set at creation so loads never report it as a migrated field
 
         # Owner
         self.owner: Owner | None = None

@@ -338,6 +338,7 @@ class Player:
     career_blk:      int = 0
     career_tov:      int = 0
     seasons_retired:    int = 0    # 0 = active, 1 = first offseason after retirement, etc.
+    games_missed:       int = 0    # set at creation so loads never report it as a migrated field
     hof_inducted:       bool = False
     pre_league_seasons: int = 0    # seasons_played at league creation (founding players only); excluded from display
     generational: bool = False     # True for pre-announced generational draft prospects
