@@ -281,6 +281,7 @@ worker.onmessage = function (e) {
       // Python completed an autosave. Desktop: write the save file. Web: localStorage.
       if (window.fbDesktop && window.fbDesktop.saveGame) {
         if (window.fbDesktop.saveGame(msg.data)) { try { localStorage.removeItem('fakebb_save'); } catch (_) {} }
+        else term.write('\r\n\x1b[91m  Could not save the game. Check that your disk has free space.\x1b[0m\r\n');
       } else {
         try { localStorage.setItem('fakebb_save', msg.data); } catch (_) {}
       }
