@@ -272,6 +272,12 @@ class _QuitSignal(Exception):
 _game_ref: "CommissionerGame | None" = None  # set in CommissionerGame.run()
 
 
+def _isnum(s: str) -> bool:
+    """Plain 0-9 digits only. str.isdigit() also accepts '²' and other Unicode digits
+    that int() rejects, so typing or pasting one crashed the game (found 12/29/2026)."""
+    return s.isascii() and s.isdigit()
+
+
 def _intercept(raw: str):
     """Handle the global 'quit'/'reports' commands.
 
@@ -371,7 +377,7 @@ def choose(options: list[str], title: str = "Choose an option", default: int = -
             raw = _fe_read(meta)
             if raw == "" and default >= 0:
                 return default
-            if raw.isdigit() and 1 <= int(raw) <= len(options):
+            if _isnum(raw) and 1 <= int(raw) <= len(options):
                 return int(raw) - 1
             _fe_emit(meta)   # invalid (shouldn't happen with buttons) — re-request
     print(f"\n  {title}")
@@ -384,7 +390,7 @@ def choose(options: list[str], title: str = "Choose an option", default: int = -
         raw = prompt(hint)
         if raw == "" and default >= 0:
             return default
-        if raw.isdigit() and 1 <= int(raw) <= len(options):
+        if _isnum(raw) and 1 <= int(raw) <= len(options):
             return int(raw) - 1
         print(f"  {RED}Invalid choice.{RESET}")
 
@@ -726,7 +732,7 @@ class CommissionerGame:
 
         # Seed
         seed_raw = prompt("Random seed (Enter for random):")
-        seed = int(seed_raw) if seed_raw.isdigit() else random.randint(1, 9999)
+        seed = int(seed_raw) if _isnum(seed_raw) else random.randint(1, 9999)
         random.seed(seed)
         print(f"  {MUTED}Seed: {seed}{RESET}")
         press_enter()
@@ -840,7 +846,7 @@ class CommissionerGame:
             parts = raw.split()
             added = []
             for p in parts:
-                if p.isdigit():
+                if _isnum(p):
                     idx = int(p) - 1
                     if 0 <= idx < len(cotenant_eligible) and len(selected) < 16:
                         primary = cotenant_eligible[idx]
@@ -885,7 +891,7 @@ class CommissionerGame:
             if not raw:
                 break
 
-            if raw.isdigit():
+            if _isnum(raw):
                 idx = int(raw) - 1
                 if 0 <= idx < len(franchises):
                     f = franchises[idx]
@@ -905,7 +911,7 @@ class CommissionerGame:
                             custom = _prompt_custom_nickname(f.city)
                             if custom:
                                 f.nickname = custom
-                        elif pick.isdigit() and 1 <= int(pick) <= len(opts):
+                        elif _isnum(pick) and 1 <= int(pick) <= len(opts):
                             f.nickname = opts[int(pick) - 1]
                     else:
                         custom = _prompt_custom_nickname(f.city)
@@ -1724,7 +1730,7 @@ class CommissionerGame:
             raw = prompt("Intervene in a series? Enter series # (or Enter to play):")
             if raw == "":
                 break
-            if not raw.isdigit() or not (1 <= int(raw) <= len(matchups)):
+            if not _isnum(raw) or not (1 <= int(raw) <= len(matchups)):
                 continue
 
             idx = int(raw) - 1
@@ -4038,7 +4044,7 @@ class CommissionerGame:
             raw = prompt("Franchise number (Enter to go back):").strip()
             if raw in ("", "0"):
                 break
-            if not raw.isdigit():
+            if not _isnum(raw):
                 continue
             val = int(raw)
             if 1 <= val <= len(all_idents):
@@ -6357,7 +6363,7 @@ class CommissionerGame:
         while rigs_used < rig_slots and self._treasury >= 10.0:
             pick_label = f"pick #{rigs_used + 1}" if rig_slots > 1 else "top pick"
             raw = prompt(f"Influence lottery? Enter team # to move to {pick_label} (Enter to skip):")
-            if not raw.isdigit():
+            if not _isnum(raw):
                 break
             val = int(raw) - 1
             if 0 <= val < len(picking_teams) and val > rigs_used:
@@ -7492,7 +7498,7 @@ class CommissionerGame:
 
         print()
         raw = prompt("Choose a market by number, or Enter to cancel:")
-        if not raw.strip() or not raw.isdigit():
+        if not raw.strip() or not _isnum(raw):
             print(f"  {MUTED}Showcase cancelled.{RESET}")
             press_enter()
             return
@@ -7997,7 +8003,7 @@ class CommissionerGame:
 
             if not raw:
                 break
-            if not raw.isdigit():
+            if not _isnum(raw):
                 continue
             idx = int(raw) - 1
             if not (0 <= idx < len(reps)):
@@ -8736,7 +8742,7 @@ class CommissionerGame:
                         break
                 else:
                     break   # proceed to agenda
-            if raw.isdigit():
+            if _isnum(raw):
                 idx = int(raw) - 1
                 if 0 <= idx < len(owners_with_teams):
                     t, o = owners_with_teams[idx]
@@ -9266,7 +9272,7 @@ class CommissionerGame:
                 if custom:
                     return custom
                 continue
-            if raw.isdigit() and 1 <= int(raw) <= len(all_opts):
+            if _isnum(raw) and 1 <= int(raw) <= len(all_opts):
                 return all_opts[int(raw) - 1]
 
     def _name_moving_franchise(self, franchise):
@@ -9687,7 +9693,7 @@ class CommissionerGame:
                     n_add += 1
                     print(f"  {GREEN}✓ {pick.name} added.{RESET}")
                 break
-            if not raw.isdigit():
+            if not _isnum(raw):
                 continue
             val = int(raw)
             if val == 0:
