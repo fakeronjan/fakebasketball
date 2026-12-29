@@ -33,4 +33,4 @@ dist/
 # SteamCMD install and SteamPipe build logs (local only)
 steam/steampipe/steamcmd/
 steam/steampipe/output/
-steam/steampipe/Frameworks/
+steam/steampipe/Frameworks
