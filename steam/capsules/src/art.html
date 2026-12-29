@@ -108,9 +108,7 @@ function A() {
   }
   if (P.has('hero')) {   // artwork only, no title; Steam places the logo on top
     g.fillStyle = BG; g.fillRect(0, 0, W, H);
-    termBackdrop(.10, Math.round(H / 38));
-    vignette(.75);
-    pool(W * .2, H / 2, W * .2, H * .42);   // calm area where the logo usually sits
+    vignette(.75);   // no backdrop text: Steam rejects library heroes that contain text
     const r = H * .27; pool(W * .64, H / 2, r * 2.2, r * 1.6); ball(W * .64, H / 2, r);
     return;
   }
