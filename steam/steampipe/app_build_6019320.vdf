@@ -1,0 +1,20 @@
+"AppBuild"
+{
+	"AppID" "6019320"
+	"Desc" "Fake Basketball Windows build"
+	"ContentRoot" "/Users/ronjan/code/fakeronjan/games/fakebasketball/desktop/dist/Fake Basketball/"
+	"BuildOutput" "/Users/ronjan/code/fakeronjan/games/fakebasketball/steam/steampipe/output/"
+	"SetLive" ""
+	"Depots"
+	{
+		"6019321"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+		}
+	}
+}

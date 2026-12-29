@@ -29,3 +29,7 @@ dist/
 # Env
 .env
 .env.local
+
+# SteamCMD install and SteamPipe build logs (local only)
+steam/steampipe/steamcmd/
+steam/steampipe/output/
