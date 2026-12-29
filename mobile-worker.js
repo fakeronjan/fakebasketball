@@ -62,9 +62,14 @@ self.onmessage = async function (e) {
       pyodide.globals.set('_init_save_b64', savedData);
       pyodide.runPython(`
 import base64 as _b64m
-with open('/home/pyodide/save.pkl', 'wb') as _f:
-    _f.write(_b64m.b64decode(_init_save_b64))
-del _init_save_b64, _b64m
+try:
+    _blob = _b64m.b64decode(_init_save_b64)
+except Exception:
+    _blob = None   # damaged save text: start without it instead of failing to boot (12/29/2026)
+if _blob:
+    with open('/home/pyodide/save.pkl', 'wb') as _f:
+        _f.write(_blob)
+del _init_save_b64, _b64m, _blob
 `);
     }
 
