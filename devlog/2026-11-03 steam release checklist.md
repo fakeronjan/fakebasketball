@@ -24,17 +24,17 @@ Two Steam clocks set the order: paying the $100 fee starts a 30-day wait before 
 11. [x] Desktop polish (done 2026-11-04): app icon (`desktop/assets/`), bundled Cascadia Mono font, F11 / Alt+Enter fullscreen, Ctrl +/-/0 text size (remembered), window size/position remembered, single instance, closing the window saves first, standings W-L column fits 100+ wins
 12. [x] Set up a Windows test machine (done 2026-11-05: UTM VM "Windows 11", Windows 11 ARM build 26300, ISO in `desktop/vm/`; `utmctl exec`/`file push`/`file pull` work via the guest agent)
 13. [x] Build the Windows version and test it on that machine from scratch (done 2026-11-05 in the VM: offline load, font, F11/Alt+Enter/Esc, Ctrl +/-/0, resize/maximize reflow, full season on Enter only, close-with-X saves in 0.6s, relaunch restores save + text size + window, Continue resumes at Season 2, single instance. Launch to menu ~9s in the VM under x64 emulation. Test runner lives at C:\fbtest in the VM)
-14. [ ] Upload the build to Steam with SteamPipe and set launch options
-15. [ ] Install through Steam on the test machine and play a full season
+14. [x] Upload the build to Steam with SteamPipe and set launch options (done 12/29/2026: build 27767928 live on default)
+15. [x] Install through Steam on the test machine and play a full season (done 12/29/2026 in the VM; save and resume confirmed)
 
 ## Phase 3: Store page (alongside Phase 2)
 16. [x] Capsule art: header, small, main, vertical, library capsule, hero, logo (done 2026-11-05: direction A "Terminal", all 9 assets in `steam/capsules/`, generator in `steam/capsules/src/`)
 17. [x] At least 5 screenshots at 1920x1080 (done 2026-11-05: 9 picked, in `steam/screenshots/`)
-18. [ ] Short and long descriptions
-19. [ ] Tags, genre, system requirements, $1.99 price
-20. [ ] Content-rating questionnaire
+18. [x] Short and long descriptions (done 12/29/2026)
+19. [x] Tags, genre, system requirements, $1.99 price (done 12/29/2026; price submitted)
+20. [x] Content-rating questionnaire (done 12/29/2026)
 21. [ ] Trailer (optional)
-22. [ ] Submit the store page for review; once public as Coming Soon, the 2-week clock starts
+22. [x] Submit the store page for review; once public as Coming Soon, the 2-week clock starts (submitted 12/29/2026; Valve says 3-5 business days)
 
 ## Phase 4: Release
 23. [ ] Free Steam keys or a beta branch for a few friends (optional)
