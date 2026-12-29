@@ -4,6 +4,7 @@
 import dataclasses
 import os
 import pickle
+import zlib
 import random
 import textwrap
 from collections import Counter
@@ -401,6 +402,27 @@ def choose(options: list[str], title: str = "Choose an option", default: int = -
 
 SAVE_VERSION = 1   # bump only for breaking structural changes
 
+
+def _trim_old_game_logs(league) -> None:
+    """Drop per-player box scores from finished seasons' regular-season games.
+
+    Each game's player logs are added into the season's player_stats as the game
+    is played, and the history reports only read each game's teams and score, so
+    after a season they are dead weight: about 80% of a season's save size. Without
+    this the save grows ~0.25 MB a season and passes the desktop/browser storage
+    limit around season 16. The latest season keeps its logs; playoff games keep
+    theirs until the season is history (Finals MVP is computed from them at
+    season end and stored on the season)."""
+    for s in league.seasons[:-1]:
+        games = list(s.regular_season_games)
+        for rnd in getattr(s, "playoff_rounds", []) or []:
+            for series in rnd:
+                games.extend(getattr(series, "games", []) or [])
+        for g in games:
+            if g.home_logs or g.away_logs:
+                g.home_logs = {}
+                g.away_logs = {}
+
 _SAVE_FILE = os.path.join(os.path.dirname(__file__), "save.pkl")
 
 def _save_exists() -> bool:
@@ -418,9 +440,11 @@ def _do_save(game: "CommissionerGame") -> None:
         "owner_names":        _owner_mod._used_owner_names,
         "owner_firsts":       _owner_mod._used_owner_firsts,
     }
+    # zlib level 1: about 5x smaller for ~0.1 s. Older uncompressed saves still load (see _do_load).
+    blob = zlib.compress(pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL), 1)
     tmp = _SAVE_FILE + ".tmp"
     with open(tmp, "wb") as f:
-        pickle.dump(payload, f, protocol=pickle.HIGHEST_PROTOCOL)
+        f.write(blob)
     os.replace(tmp, _SAVE_FILE)   # atomic on POSIX; best-effort on Windows
 
 class _SaveVersionError(Exception):
@@ -431,7 +455,10 @@ def _do_load() -> "CommissionerGame":
     import player as _player_mod
     import owner as _owner_mod
     with open(_SAVE_FILE, "rb") as f:
-        payload = pickle.load(f)
+        blob = f.read()
+    if blob[:1] == b"\x78":          # zlib header; uncompressed pickles start with 0x80
+        blob = zlib.decompress(blob)
+    payload = pickle.loads(blob)
     saved_version = payload.get("save_version", 0)
     if saved_version != SAVE_VERSION:
         raise _SaveVersionError(
@@ -533,6 +560,7 @@ class CommissionerGame:
         league = self.league
         if league is None:
             return patched
+        _trim_old_game_logs(league)   # shrink saves made before the trim existed
 
         # ── All coaches (rostered + pool) ─────────────────────────────────────
         all_coaches: list = []
@@ -1132,6 +1160,7 @@ class CommissionerGame:
                 season = self._run_one_season()
                 self._show_summary(season)
                 self._post_season(season)
+                _trim_old_game_logs(self.league)
                 _do_save(self)   # autosave after every completed season
                 while True:
                     idx = choose(

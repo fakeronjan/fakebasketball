@@ -172,6 +172,21 @@ app.whenReady().then(() => {
 
   // The game exited (it has already saved): close for real.
   ipcMain.on('fb:quit', () => { canClose = true; app.quit(); });
+  // The save lives in a file next to the window state: %APPDATA%\\Fake Basketball\\save.b64 on Windows.
+  // localStorage caps one value at ~5 MB, which a league passes around season 16 (12/29/2026).
+  const saveFile = () => path.join(app.getPath('userData'), 'save.b64');
+  ipcMain.on('fb:save', (e, b64) => {
+    try {
+      const tmp = saveFile() + '.tmp';
+      fs.writeFileSync(tmp, String(b64));
+      fs.renameSync(tmp, saveFile());   // atomic replace: a crash mid-write never leaves a half save
+      e.returnValue = true;
+    } catch (err) { console.error('save failed', err); e.returnValue = false; }
+  });
+  ipcMain.on('fb:load', (e) => {
+    try { e.returnValue = fs.existsSync(saveFile()) ? fs.readFileSync(saveFile(), 'utf8') : null; }
+    catch (err) { console.error('load failed', err); e.returnValue = null; }
+  });
   createWindow();
 });
 

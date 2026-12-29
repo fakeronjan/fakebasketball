@@ -246,7 +246,9 @@ term.onKey(({ key, domEvent }) => {
 });
 
 // ── Web Worker ────────────────────────────────────────────────────────────────
-const savedData = localStorage.getItem('fakebb_save') || null;
+// Desktop build: the save is a file in the app's data folder (falls back to an older localStorage save once).
+const savedData = (window.fbDesktop && window.fbDesktop.loadGame && window.fbDesktop.loadGame())
+  || localStorage.getItem('fakebb_save') || null;
 const worker    = new Worker('./worker.js?v=20260425b');
 
 worker.onmessage = function (e) {
@@ -276,8 +278,12 @@ worker.onmessage = function (e) {
       break;
 
     case 'save':
-      // Python completed an autosave — persist to localStorage.
-      try { localStorage.setItem('fakebb_save', msg.data); } catch (_) {}
+      // Python completed an autosave. Desktop: write the save file. Web: localStorage.
+      if (window.fbDesktop && window.fbDesktop.saveGame) {
+        if (window.fbDesktop.saveGame(msg.data)) { try { localStorage.removeItem('fakebb_save'); } catch (_) {} }
+      } else {
+        try { localStorage.setItem('fakebb_save', msg.data); } catch (_) {}
+      }
       break;
 
     case 'sound':
