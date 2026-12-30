@@ -20,7 +20,9 @@ main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(40px,8vw,104px) 0 clamp(32px,5vw,64px)}
 .hero svg{width:clamp(120px,20vw,240px);height:auto}
 h1{font:700 clamp(40px,7.5vw,84px)/1 CM,ui-monospace,monospace;color:#ececec;margin:0}
-h1 b{display:inline-block;width:.5em;height:.82em;background:#e8c56d;margin-left:.08em;vertical-align:-.06em}
+h1 b{display:inline-block;width:.5em;height:.82em;background:#e8c56d;margin-left:.08em;vertical-align:-.06em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){h1 b{animation:none}}
 .lede{margin:18px 0 0}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:6px;font:700 16px CM,ui-monospace,monospace;text-decoration:none}
