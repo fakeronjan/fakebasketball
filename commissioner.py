@@ -567,6 +567,12 @@ class CommissionerGame:
         if league is None:
             return patched
         _trim_old_game_logs(league)   # shrink saves made before the trim existed
+        # Rename a rival league generated before real league names were blocked (e.g. "NBA" initials)
+        from rival import _REAL_INITIALS, _REAL_NAMES, _short_name, generate_rival_name
+        for rl in [getattr(league, "rival_league", None)] + list(getattr(league, "rival_league_history", [])):
+            if rl is not None and (rl.short_name in _REAL_INITIALS or rl.name.lower() in _REAL_NAMES):
+                rl.name = generate_rival_name(avoid=getattr(self, "league_name", ""))
+                rl.short_name = _short_name(rl.name)
 
         # ── All coaches (rostered + pool) ─────────────────────────────────────
         all_coaches: list = []

@@ -183,15 +183,24 @@ def _short_name(full_name: str) -> str:
     return "".join(w[0].upper() for w in full_name.split() if w[0].isalpha())
 
 
+# Initials and names of real leagues (past and present) that a generated name must not produce
+_REAL_INITIALS = {"NBA", "WNBA", "ABA", "ABL", "BAA", "NBL", "CBA", "PBL", "IBL", "NBDL", "FIBA", "EBA", "USBL", "WBA", "PBA", "BBL", "NBB"}
+_REAL_NAMES = {"national basketball association", "american basketball association", "national basketball league",
+               "continental basketball association", "american basketball league", "premier basketball league",
+               "international basketball league", "international basketball federation", "united basketball league",
+               "global basketball association", "independent basketball association"}
+
+
 def generate_rival_name(avoid: str = "") -> str:
-    """Generate a rival league name that doesn't match the main league name."""
-    for _ in range(30):
+    """Generate a rival league name that doesn't match the main league name or a real league."""
+    for _ in range(60):
         adj  = random.choice(_ADJECTIVES)
         noun = random.choice(_NOUNS)
         name = f"{adj} {noun}"
-        if name.lower() != avoid.lower():
+        if (name.lower() != avoid.lower() and name.lower() not in _REAL_NAMES
+                and _short_name(name) not in _REAL_INITIALS):
             return name
-    return "Continental Basketball League"
+    return "Continental Basketball Circuit"
 
 
 def generate_rival_league(
