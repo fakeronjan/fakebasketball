@@ -33,7 +33,7 @@ Two Steam clocks set the order: paying the $100 fee starts a 30-day wait before 
 18. [x] Short and long descriptions (done 12/29/2026)
 19. [x] Tags, genre, system requirements, $1.99 price (done 12/29/2026; price submitted)
 20. [x] Content-rating questionnaire (done 12/29/2026)
-21. [ ] Trailer (optional)
+21. [x] Trailer (done 12/29/2026: 58s gameplay trailer in `steam/trailer/`, uploaded; Steam's checklist required it)
 22. [x] Submit the store page for review; once public as Coming Soon, the 2-week clock starts (submitted 12/29/2026; Valve says 3-5 business days)
 
 ## Phase 4: Release
