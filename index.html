@@ -1,328 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fake Basketball — Commissioner Mode</title>
-
-  <!-- xterm.js v5.3 — full VT100/ANSI terminal emulator -->
-  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
-  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
-
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html, body {
-      width: 100%; height: 100%;
-      background: #141414;
-      overflow: hidden;
-    }
-
-    #terminal-wrap {
-      width: 100%; height: 100%;
-      padding: 8px;
-    }
-
-    /* Loading overlay */
-    #loading {
-      position: fixed; inset: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: #141414;
-      z-index: 50;
-      gap: 12px;
-    }
-    #loading-title {
-      font-family: 'Cascadia Mono', 'Fira Mono', 'Courier New', monospace;
-      font-size: 24px;
-      color: #e8c56d;
-      letter-spacing: 0.04em;
-    }
-    #loading-status {
-      font-family: 'Cascadia Mono', 'Fira Mono', 'Courier New', monospace;
-      font-size: 13px;
-      color: #888;
-    }
-    #loading-error {
-      font-family: 'Cascadia Mono', 'Fira Mono', 'Courier New', monospace;
-      font-size: 13px;
-      color: #f47174;
-      max-width: 520px;
-      text-align: center;
-      line-height: 1.6;
-    }
-
-    /* Hide the xterm scroll-bar gap */
-    .xterm-viewport { overflow-y: hidden !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake Basketball</title>
+<meta name="description" content="You are the commissioner of a brand new pro basketball league. In this text-based sim, grow your league and navigate through player movement, team expansion and relocation, owners with their own agendas, and more.">
+<meta property="og:title" content="Fake Basketball">
+<meta property="og:description" content="You are the commissioner of a brand new pro basketball league. In this text-based sim, grow your league and navigate through player movement, team expansion and relocation, owners with their own agendas, and more.">
+<meta property="og:image" content="https://fakebasketball.com/site/og.png">
+<link rel="icon" href="site/icon.png">
+<style>
+@font-face{font-family:CM;src:url(site/cascadia-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:CM;src:url(site/cascadia-mono-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#141414;color:#d4d4d4;font:17px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(40px,8vw,104px) 0 clamp(32px,5vw,64px)}
+.hero svg{width:clamp(120px,20vw,240px);height:auto}
+h1{font:700 clamp(40px,7.5vw,84px)/1 CM,ui-monospace,monospace;color:#ececec;margin:0}
+h1 b{display:inline-block;width:.5em;height:.82em;background:#e8c56d;margin-left:.08em;vertical-align:-.06em}
+.lede{margin:18px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:6px;font:700 16px CM,ui-monospace,monospace;text-decoration:none}
+.btn:focus-visible{outline:3px solid #e8c56d;outline-offset:3px}
+.steam{background:#e8c56d;color:#141414}
+.play{border:2px solid #d4d4d4;color:#ececec}
+.play:hover{border-color:#e8c56d;color:#e8c56d}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shots img{width:100%;height:auto;display:block;border:1px solid #2c2c2c;border-radius:4px}
+.about{padding:clamp(36px,6vw,72px) 0 clamp(48px,8vw,96px)}
+h2{font:700 22px/1.2 CM,ui-monospace,monospace;color:#ececec;margin:0 0 12px}
+.about p{margin:0 0 14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.shots{grid-template-columns:minmax(0,1fr)}.btn{width:100%}}
+</style>
 </head>
 <body>
-
-<!-- Loading screen (hidden when worker posts 'ready') -->
-<div id="loading">
-  <div id="loading-title">🏀 Fake Basketball</div>
-  <div id="loading-status">Checking browser compatibility…</div>
-  <div id="loading-error" style="display:none"></div>
+<main>
+<section class="hero">
+<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f29a4a"/><stop offset=".7" stop-color="#d9742a"/><stop offset="1" stop-color="#b85a1c"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#ball)"/><g stroke="#141414" stroke-width="6.5" fill="none"><path d="M100 4v192M4 100h192"/><path d="M36 18c30 36 30 128 0 164M164 18c-30 36-30 128 0 164"/></g></svg>
+<div>
+<h1>FAKE<br>BASKETBALL<b></b></h1>
+<p class="lede">You are the commissioner of a brand new pro basketball league. In this text-based sim, grow your league and navigate through player movement, team expansion and relocation, owners with their own agendas, and more. Under the hood, a possession-level simulation engine brings it all together.</p>
+<div class="btns">
+<!-- Steam button stays hidden until Valve approves the store page: remove "hidden" then -->
+<a class="btn steam" href="https://store.steampowered.com/app/6019320/Fake_Basketball/" hidden>Buy on Steam</a>
+<a class="btn play" href="play/">Play in your browser</a>
+<a class="btn play" href="https://fakeronjan.com/blog/fr-fake-basketball/">Read the story about the game</a>
 </div>
-
-<div id="terminal-wrap"></div>
-
-<script>
-// ── Cross-origin isolation setup ─────────────────────────────────────────────
-// SharedArrayBuffer (needed for blocking Python input) requires the page to be
-// cross-origin isolated: both COOP and COEP headers must be set on the HTML
-// response. On hosts we don't control (GitHub Pages), we use a service worker
-// to add those headers. On localhost, run serve.py which sets them directly.
-//
-// How the SW reload works:
-//   1. First visit: SW not yet active → register it → when it activates and
-//      claims the page, controllerchange fires → we reload.
-//   2. Second load: SW IS active → it intercepts the HTML fetch and adds
-//      COOP/COEP → crossOriginIsolated is true → this block is skipped.
-//   3. Subsequent visits: SW already active → page loads isolated from the start.
-//
-// The sessionStorage guard prevents an infinite reload loop in the rare case
-// where the SW is active but COOP/COEP still aren't taking effect.
-
-(function setupCOI() {
-  function showErr(msg) {
-    document.getElementById('loading-status').style.display = 'none';
-    const el = document.getElementById('loading-error');
-    el.style.display  = 'block';
-    el.style.whiteSpace = 'pre-wrap';
-    el.textContent    = msg;
-  }
-
-  // Already isolated — nothing to do.
-  if (crossOriginIsolated) return;
-
-  // file:// protocol: service workers can't register here at all.
-  if (location.protocol === 'file:') {
-    showErr(
-      'Open this page through a web server, not as a local file.\n\n' +
-      'Quick local server (from the repo folder):\n' +
-      '  python3 serve.py\n\n' +
-      'Then open: http://localhost:8000'
-    );
-    return;
-  }
-
-  // Browser too old or service workers blocked.
-  if (!('serviceWorker' in navigator)) {
-    showErr('Service workers are unavailable in this browser.\nTry Chrome 92+, Edge 92+, or Firefox 79+.');
-    return;
-  }
-
-  // SW already controlling this page but still not isolated → one forced reload.
-  // (Rare: SW was registered in a prior session but headers didn't apply yet.)
-  if (navigator.serviceWorker.controller) {
-    if (!sessionStorage.getItem('coi-reload')) {
-      sessionStorage.setItem('coi-reload', '1');
-      location.reload();
-    } else {
-      sessionStorage.removeItem('coi-reload');
-      showErr(
-        'Could not establish cross-origin isolation.\n\n' +
-        'For local testing, run:\n  python3 serve.py\n' +
-        'then open http://localhost:8000\n\n' +
-        'For hosted use, deploy to GitHub Pages (HTTPS).'
-      );
-    }
-    return;
-  }
-
-  // First visit: register SW and wait for it to take control, then reload.
-  // controllerchange fires exactly once when the SW becomes the active controller.
-  navigator.serviceWorker.register('./coi-serviceworker.js')
-    .catch((err) => showErr('Service worker registration failed:\n' + err));
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
-})();
-</script>
-
-<script>
-// ── Only proceed if cross-origin isolated ────────────────────────────────────
-// If not isolated, the block above either showed an error (and we stop here)
-// or registered the SW and is waiting for the controllerchange reload.
-// Either way, there is nothing for us to do until the page reloads isolated.
-if (!crossOriginIsolated) {
-  // Show a holding message while waiting for the SW to take control.
-  if (typeof document.getElementById('loading-error').style !== 'undefined' &&
-      document.getElementById('loading-error').style.display === 'none') {
-    document.getElementById('loading-status').textContent = 'Initializing security context…';
-  }
-  // Stop — the reload (triggered by controllerchange) will restart the page.
-  throw new Error('Not yet cross-origin isolated — waiting for SW reload.');
-}
-
-// ── xterm.js terminal ────────────────────────────────────────────────────────
-const term = new Terminal({
-  convertEol:   true,       // \n → \r\n (needed for proper line wrapping)
-  cursorBlink:  true,
-  cursorStyle:  'block',
-  scrollback:   10000,
-  fontSize:     14,
-  fontFamily:   "'Cascadia Mono', 'Cascadia Code', 'Fira Mono', 'DejaVu Sans Mono', 'Courier New', monospace",
-  theme: {
-    background:   '#141414',
-    foreground:   '#d4d4d4',
-    cursor:       '#e8c56d',
-    cursorAccent: '#141414',
-    // Standard 16 colors — mapped to the ANSI sequences the game already uses
-    black:        '#1e1e1e',
-    brightBlack:  '#555555',
-    red:          '#f47174',   // \033[91m — RED
-    brightRed:    '#f47174',
-    green:        '#73d08a',   // \033[92m — GREEN
-    brightGreen:  '#73d08a',
-    yellow:       '#e8c56d',   // \033[93m — GOLD
-    brightYellow: '#e8c56d',
-    blue:         '#6fa0dc',   // \033[94m — BLUE
-    brightBlue:   '#6fa0dc',
-    cyan:         '#5dbbc1',   // \033[96m — CYAN
-    brightCyan:   '#5dbbc1',
-    white:        '#d4d4d4',
-    brightWhite:  '#ffffff',
-  },
-});
-
-const fitAddon = new FitAddon.FitAddon();
-term.loadAddon(fitAddon);
-term.open(document.getElementById('terminal-wrap'));
-fitAddon.fit();
-window.addEventListener('resize', () => fitAddon.fit());
-
-// ── Shared buffers ────────────────────────────────────────────────────────────
-// controlSAB: Int32Array(1)
-//   0 = worker is blocked waiting for input
-//   1 = input text is ready in inputSAB; worker will read and reset to 0
-//
-// inputSAB layout:
-//   bytes 0–3:  Int32  — byte-length of the encoded text
-//   bytes 4+:   Uint8  — UTF-8 encoded text (up to 4092 bytes)
-const controlSAB  = new SharedArrayBuffer(4);
-const inputSAB    = new SharedArrayBuffer(4 + 4092);
-const controlArr  = new Int32Array(controlSAB);
-const inputLenI32 = new Int32Array(inputSAB, 0, 1);
-const inputDataU8 = new Uint8Array(inputSAB, 4);
-const enc         = new TextEncoder();
-
-// ── Input state ───────────────────────────────────────────────────────────────
-let awaitingInput = false;  // true while Python is blocked in webReadInput()
-let inputBuf      = '';     // typed characters since last Enter
-
-/** Called when the user presses Enter. Encodes the line and wakes the worker. */
-function sendInput(text) {
-  if (!awaitingInput) return;
-  awaitingInput = false;
-  term.write('\r\n');   // visual newline in terminal
-
-  const encoded = enc.encode(text);
-  const len = Math.min(encoded.length, 4092);
-  inputLenI32[0] = len;
-  inputDataU8.set(encoded.subarray(0, len));
-  Atomics.store(controlArr, 0, 1);
-  Atomics.notify(controlArr, 0, 1);
-}
-
-term.onKey(({ key, domEvent }) => {
-  if (!awaitingInput) return;
-
-  if (domEvent.key === 'Enter') {
-    sendInput(inputBuf);
-    inputBuf = '';
-  } else if (domEvent.key === 'Backspace') {
-    if (inputBuf.length > 0) {
-      inputBuf = inputBuf.slice(0, -1);
-      term.write('\b \b');
-    }
-  } else if (
-    !domEvent.ctrlKey && !domEvent.altKey && !domEvent.metaKey &&
-    key.length === 1
-  ) {
-    inputBuf += key;
-    term.write(key);
-  }
-});
-
-// ── Web Worker ────────────────────────────────────────────────────────────────
-// Desktop build: the save is a file in the app's data folder (falls back to an older localStorage save once).
-const savedData = (window.fbDesktop && window.fbDesktop.loadGame && window.fbDesktop.loadGame())
-  || localStorage.getItem('fakebb_save') || null;
-const worker    = new Worker('./worker.js?v=20260425b');
-
-worker.onmessage = function (e) {
-  const msg = e.data;
-
-  switch (msg.type) {
-
-    case 'print':
-      // Python wrote to stdout/stderr — pass straight to xterm (ANSI-aware).
-      term.write(msg.text);
-      break;
-
-    case 'input_needed':
-      // Python is blocked in webReadInput() — enable keyboard input.
-      awaitingInput = true;
-      break;
-
-    case 'status':
-      // Update the loading overlay status line.
-      document.getElementById('loading-status').textContent = msg.text;
-      break;
-
-    case 'ready':
-      // Python is about to start. Hide the loading overlay, focus terminal.
-      document.getElementById('loading').style.display = 'none';
-      term.focus();
-      break;
-
-    case 'save':
-      // Python completed an autosave. Desktop: write the save file. Web: localStorage.
-      if (window.fbDesktop && window.fbDesktop.saveGame) {
-        if (window.fbDesktop.saveGame(msg.data)) { try { localStorage.removeItem('fakebb_save'); } catch (_) {} }
-        else term.write('\r\n\x1b[91m  Could not save the game. Check that your disk has free space.\x1b[0m\r\n');
-      } else {
-        try { localStorage.setItem('fakebb_save', msg.data); } catch (_) {}
-      }
-      break;
-
-    case 'sound':
-      if (window.fbPlaySound) window.fbPlaySound(msg.name);
-      break;
-
-    case 'done':
-      // Desktop (Electron) build: close the app when the game exits.
-      if (window.fbDesktop) { window.fbDesktop.quit(); break; }
-      term.write('\r\n\x1b[93m── Game ended. Refresh the page to start a new league. ──\x1b[0m\r\n');
-      awaitingInput = false;
-      break;
-
-    case 'error': {
-      document.getElementById('loading').style.display = 'none';
-      term.write('\r\n\x1b[91m── Python error ──\x1b[0m\r\n');
-      term.write('\x1b[90m' + msg.text.replace(/\n/g, '\r\n') + '\x1b[0m\r\n');
-      awaitingInput = false;
-      break;
-    }
-  }
-};
-
-worker.onerror = function (e) {
-  document.getElementById('loading').style.display = 'none';
-  term.write('\r\n\x1b[91mWorker error: ' + (e.message || 'unknown') + '\x1b[0m\r\n');
-};
-
-// Start the worker.
-worker.postMessage({
-  type:          'init',
-  controlBuffer: controlSAB,
-  inputBuffer:   inputSAB,
-  savedData,
-});
-</script>
-
-<script src="jingle.js"></script>
-<script src="sound.js"></script>
+</div>
+</section>
+<section class="shots">
+<a href="site/01-standings.jpg"><img src="site/01-standings.jpg" alt="End-of-season standings" width="1600" height="900" loading="lazy"></a>
+<a href="site/02-awards-night.jpg"><img src="site/02-awards-night.jpg" alt="Awards night" width="1600" height="900" loading="lazy"></a>
+<a href="site/04-marquee-free-agency.jpg"><img src="site/04-marquee-free-agency.jpg" alt="Marquee free agency" width="1600" height="900" loading="lazy"></a>
+<a href="site/05-commissioners-desk.jpg"><img src="site/05-commissioners-desk.jpg" alt="Commissioner's desk" width="1600" height="900" loading="lazy"></a>
+<a href="site/07-expansion.jpg"><img src="site/07-expansion.jpg" alt="Expansion opportunity" width="1600" height="900" loading="lazy"></a>
+<a href="site/08-scandal-financial-fraud.jpg"><img src="site/08-scandal-financial-fraud.jpg" alt="Financial fraud scandal" width="1600" height="900" loading="lazy"></a>
+</section>
+<section class="about">
+<h2>About this game</h2>
+<p>Are you the kind of person who loves simming sports video games just to see what happens? Have you ever wanted to do that with full control of a league that evolves around you? Fake Basketball might be up your alley.</p>
+<p>As commissioner of your own league, you'll lead a nascent basketball league through season after season. Under the hood are robust systems that simulate every possession of every game, see star players that rise, fall, and change teams, have coaches that bring their own style to the table, bring owners with their own agendas, and see team expansion and relocation based on demand. You might run into rival leagues, work stoppages, and scandals. Manage your league to national popularity in the ultimate pro basketball sandbox!</p>
+<p>This text-based game was a labor of love from a longtime fan of sports simulation games. I hope you enjoy it.</p>
+</section>
+</main>
 </body>
 </html>

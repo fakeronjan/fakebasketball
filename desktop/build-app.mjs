@@ -32,7 +32,8 @@ fs.writeFileSync(path.join(out, 'worker.js'), replaceOnce(worker,
   'vendor/pyodide/pyodide.js', 'worker.js'));
 
 // index.html: load xterm.js from the bundled copy.
-let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+let html = fs.readFileSync(path.join(root, 'play', 'index.html'), 'utf8');
+html = replaceOnce(html, '  <base href="/" /><!-- game files live at the site root -->\n', '', 'index.html');
 html = replaceOnce(html, 'https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css', 'vendor/xterm/xterm.css', 'index.html');
 html = replaceOnce(html, 'https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js', 'vendor/xterm/xterm.js', 'index.html');
 html = replaceOnce(html, 'https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js', 'vendor/xterm/xterm-addon-fit.js', 'index.html');
