@@ -1,0 +1,78 @@
+[
+ {
+  "kind": "jingle",
+  "beats": 20,
+  "shots": [
+   "TITLE"
+  ]
+ },
+ {
+  "kind": "loop",
+  "beats": 32,
+  "shots": [
+   "QUICKSTART",
+   "TEAM",
+   "STANDINGS",
+   "PLAYOFFS"
+  ]
+ },
+ {
+  "kind": "cue",
+  "name": "champion",
+  "beats": 8,
+  "shots": [
+   "FINALS"
+  ]
+ },
+ {
+  "kind": "loop",
+  "beats": 32,
+  "hi": true,
+  "shots": [
+   "AWARDS",
+   "DRAFT",
+   "FREEAGENCY",
+   "PULSE"
+  ]
+ },
+ {
+  "kind": "cue",
+  "name": "scandal",
+  "beats": 8,
+  "shots": [
+   "SCANDAL"
+  ]
+ },
+ {
+  "kind": "loop",
+  "beats": 16,
+  "shots": [
+   "GAMBLING",
+   "DESK"
+  ]
+ },
+ {
+  "kind": "cue",
+  "name": "rival",
+  "beats": 8,
+  "shots": [
+   "RIVAL"
+  ]
+ },
+ {
+  "kind": "loop",
+  "beats": 16,
+  "hi": true,
+  "shots": [
+   "EXPANSION",
+   "BREAK"
+  ]
+ },
+ {
+  "kind": "jingle",
+  "beats": 20,
+  "shots": [
+   "END"
+  ]
+ }
+]

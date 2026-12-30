@@ -1,0 +1,45 @@
+<!doctype html><script src="jingle_x.js"></script><script>
+// Trailer score: jingle, then a groove (bass + drums + soft arp, Am F G E) with cues at story beats, jingle again at the end.
+// PLAN is filled in by the caller: [{kind:'jingle'|'loop'|'cue', name?, beats}]
+async function render(PLAN) {
+  const { tone, kick, hit, noiseBuffer, hz, BEAT, CUES } = window.__fb;
+  const totalBeats = PLAN.reduce((a, s) => a + s.beats, 0) + 4;
+  const SR = 48000, ctx = new OfflineAudioContext(2, Math.ceil(SR * totalBeats * BEAT), SR);
+  const out = ctx.createGain(); out.gain.value = 1.6; out.connect(ctx.destination);
+  const bus = () => { const m = ctx.createGain(); m.gain.value = 0.22; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000; m.connect(lp).connect(out); return m; };
+  const noise = noiseBuffer(ctx);
+  const CH = [['A2', ['A4','C5','E5']], ['F2', ['F4','A4','C5']], ['G2', ['G4','B4','D5']], ['E2', ['E4','G#4','B4']]];
+  let t = 0; const marks = [];
+  for (const s of PLAN) {
+    const t0 = t * BEAT; marks.push({ ...s, start: t0 });
+    if (s.kind === 'jingle') fbScheduleJingle(ctx, out, t0);
+    else if (s.kind === 'cue') CUES[s.name](ctx, out, t0);
+    else {
+      const m = bus();
+      for (let bar = 0; bar < s.beats / 4; bar++) {
+        const [root, chord] = CH[bar % 4], bt = t0 + bar * 4 * BEAT;
+        for (let i = 0; i < 8; i++) {
+          const tt = bt + i * 0.5 * BEAT;
+          tone(ctx, m, 'triangle', i % 2 ? hz(root) * 2 : hz(root), tt, 0.45 * BEAT, 0.5);
+          tone(ctx, m, 'square', hz(chord[[0,1,2,1][i % 4]]) * (s.hi ? 2 : 1), tt, 0.3 * BEAT, s.hi ? 0.07 : 0.09);
+          hit(ctx, m, noise, tt, 0.04, i % 2 ? 0.12 : 0.18, 7000);   // hat
+        }
+        for (let b = 0; b < 4; b++) { const tt = bt + b * BEAT; if (b % 2 === 0) kick(ctx, m, tt); else hit(ctx, m, noise, tt, 0.12, 0.45, 1500); }
+      }
+    }
+    t += s.beats;
+  }
+  const buf = await ctx.startRendering();
+  // WAV encode (16-bit stereo)
+  const n = buf.length, ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,2,true);
+  v.setUint32(24,SR,true); v.setUint32(28,SR*4,true); v.setUint16(32,4,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*4,true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  const k = peak > 0.98 ? 0.98 / peak : 1;
+  for (let i = 0; i < n; i++) { v.setInt16(44 + i*4, Math.max(-1, Math.min(1, L[i]*k)) * 32767, true); v.setInt16(46 + i*4, Math.max(-1, Math.min(1, R[i]*k)) * 32767, true); }
+  let s = ''; const u = new Uint8Array(ab); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return { wav: btoa(s), marks, beat: BEAT, peak };
+}
+</script>
