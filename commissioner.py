@@ -1858,9 +1858,9 @@ class CommissionerGame:
             legit_after_n = max(0.0, legit - n_cost)
             legit_after_r = max(0.0, legit - r_cost)
             print(f"  {MUTED}Intervention #{n_done+1} this season  —  cost multiplier {mult:z.1f}×{RESET}")
-            print(f"  {GOLD}Nudge{RESET}  small edge (+{NUDGE_BONUS:z.0%} p_score/poss)  "
+            print(f"  {GOLD}Nudge{RESET}  small edge (+{NUDGE_BONUS:z.0%} shooting)  "
                   f"{RED}−{n_cost:z.0%} legitimacy{RESET}  → {legit_after_n:z.0%}")
-            print(f"  {RED}Rig  {RESET}  strong edge (+{RIG_BONUS:z.0%} p_score/poss)  "
+            print(f"  {RED}Rig  {RESET}  strong edge (+{RIG_BONUS:z.0%} shooting)  "
                   f"{RED}−{r_cost:z.0%} legitimacy{RESET}  → {legit_after_r:z.0%}")
             if legit < 0.4:
                 print(f"\n  {RED}⚠  Legitimacy is dangerously low — further interventions risk a scandal.{RESET}")
@@ -1877,8 +1877,8 @@ class CommissionerGame:
 
             favored = s1 if fav_choice == 0 else s2
             type_choice = choose(
-                [f"{GOLD}Nudge{RESET}  +{NUDGE_BONUS:z.0%} p_score  {RED}−{n_cost:z.0%} legit{RESET}",
-                 f"{RED}Rig  {RESET}  +{RIG_BONUS:z.0%} p_score  {RED}−{r_cost:z.0%} legit{RESET}",
+                [f"{GOLD}Nudge{RESET}  +{NUDGE_BONUS:z.0%} shooting  {RED}−{n_cost:z.0%} legit{RESET}",
+                 f"{RED}Rig  {RESET}  +{RIG_BONUS:z.0%} shooting  {RED}−{r_cost:z.0%} legit{RESET}",
                  f"{MUTED}Cancel{RESET}"],
                 "Intervention level?", default=0,
             )
@@ -6098,7 +6098,7 @@ class CommissionerGame:
             _section("OWNERSHIP CHANGES")
             for t, old_name, new_name in owner_changes:
                 tname = t.franchise_at(sn).name
-                mot_s = f"  {MUTED}{t.owner.motivation} · {t.owner.loyalty}{RESET}" if t.owner else ""
+                mot_s = f"  {MUTED}{t.owner.motivation_label()} · {t.owner.loyalty.replace('_', ' ')}{RESET}" if t.owner else ""
                 print(f"  {tname:<{_TW(28)}}  {MUTED}{old_name or '—'}{RESET}  →  {BOLD}{new_name or '—'}{RESET}{mot_s}")
 
         # f) Rule changes
@@ -9140,7 +9140,7 @@ class CommissionerGame:
         print(f"\n  {RED}{BOLD}{owner.name}{RESET}  {MUTED}— {fname}{RESET}\n")
         print(f"  {owner.name} has been denied one too many times.")
         print(f"  The next move is theirs — but you can influence which path they take.\n")
-        print(f"  Owner profile     {owner.personality}  ·  {owner.loyalty}")
+        print(f"  Owner profile     {owner.personality}  ·  {owner.loyalty.replace('_', ' ')}")
         print(f"  Breakaway risk    {risk_c}{risk_label}{RESET}  —  {risk_note}")
 
         if other_demand or other_lean:
@@ -9251,7 +9251,7 @@ class CommissionerGame:
             print(f"  {owner.name}'s heir, {BOLD}{new_owner.name}{RESET}, takes over {fname}.\n"
                   f"  Motivation: {new_owner.motivation_label()}  "
                   f"Personality: {new_owner.personality}  "
-                  f"Loyalty: {new_owner.loyalty}\n")
+                  f"Loyalty: {new_owner.loyalty.replace('_', ' ')}\n")
             press_enter()
 
         team.owner = new_owner
