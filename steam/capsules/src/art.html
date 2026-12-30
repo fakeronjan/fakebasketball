@@ -117,6 +117,15 @@ function A() {
   vignette(.7);
   const land = W / H > 1.2;
   if (NOTEXT) { ball(W * .5, H * .5, Math.min(W, H) * .32); return; }
+  if (P.has('tile')) {   // square site logo: ball + title centered as one block
+    const lines = ['FAKE', 'BASKETBALL'], fs = fitTitle(['FAKE', 'BASKETBALL█'], W * .84, H * .3);
+    const r = W * .25, gap = H * .05, cap = fs * .72, th = cap + fs * 1.05;   // th: top of FAKE to baseline of BASKETBALL
+    const top = (H - (2 * r + gap + th)) / 2 - H * .01, y0 = top + 2 * r + gap;
+    pool(W / 2, y0 + th / 2, W * .62, H * .22);
+    ball(W / 2, top + r, r);
+    title(lines, W * .506, y0 + cap - fs * .82 + fs * 1.05, W * .84, H * .3, 'center');
+    return;
+  }
   if (land) {
     const r = H * .3; ball(W * .06 + r, H / 2, r);
     const x0 = W * .06 + 2 * r + W * .05;
