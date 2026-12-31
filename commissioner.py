@@ -364,7 +364,9 @@ def press_enter(msg: str = "Press Enter to continue..."):
         _fe_emit(meta)
         _fe_read(meta)
         return
-    input(f"\n  {MUTED}{msg}{RESET}")
+    # Same q / r shortcuts as every other prompt: the header advertises them on these screens too
+    while _intercept(input(f"\n  {MUTED}{msg}{RESET}")) is None:
+        pass
 
 def choose(options: list[str], title: str = "Choose an option", default: int = -1) -> int:
     """Present numbered options, return 0-based index.
@@ -480,6 +482,25 @@ def _do_load() -> "CommissionerGame":
 
 # ── Commissioner game ─────────────────────────────────────────────────────────
 
+# Playoff interventions. Boosts tuned 12/31/2026: a 4 seed beats a 1 seed about 40% of the
+# time untouched, 67% with a nudge, 99% with a rig (they were +6% / +18%: 85% / 100%).
+NUDGE_BONUS = 0.03          # shooting boost in every game of the series
+RIG_BONUS   = 0.10
+NUDGE_BASE  = 0.03          # legitimacy cost, before the per-season multiplier
+RIG_BASE    = 0.10
+# Suspicion: the chance that a season with an intervention ends in a scandal.
+SUSPICION_NUDGE   = 0.05
+SUSPICION_RIG     = 0.15
+SUSPICION_BLOWOUT = 0.10    # each game a rigged team wins by BLOWOUT_MARGIN or more
+BLOWOUT_MARGIN    = 25
+SUSPICION_DECAY   = 0.05    # after a season with no interventions
+SCANDAL_DENY_ODDS = 0.50
+
+
+def _suspicion_color(v: float) -> str:
+    return RED if v >= 0.40 else (GOLD if v >= 0.15 else GREEN)
+
+
 class CommissionerGame:
 
     def __init__(self):
@@ -491,6 +512,8 @@ class CommissionerGame:
         self._heavy_sharing_seasons: int = 0  # consecutive seasons of heavy revenue sharing
         self._last_pop_signals: dict = {}   # signal breakdown from most recent season
         self._last_pillar_scores: dict = {}  # four-pillar health scores from most recent season
+        self._offseason_pending: bool = False   # season played, its offseason not finished yet
+        self._scandal: dict | None = None      # a fix that came out this season, not yet answered
         self._treasury: float = 0.0       # accumulated commissioner funds (carry-over)
         self._last_revenue: float = 0.0   # revenue earned most recent season
         self._retiring_this_season: list = []
@@ -516,6 +539,8 @@ class CommissionerGame:
                   f"{lname}  ·  After Season {sn}  ·  {n_teams} teams\n"
                   f"{compat_note}")
             press_enter()
+        except _QuitSignal:
+            raise          # q on the "Save loaded" screen is a quit, not a damaged save
         except _SaveVersionError as e:
             clear()
             print(f"\n  {RED}Save file incompatible:{RESET} {e}\n")
@@ -645,6 +670,8 @@ class CommissionerGame:
                  roy=None,
                  roy_team=None,
                  roy_ppg=0.0,
+                 interventions=[],
+                 title_tainted=False,
             )
             # Patch PlayerSeasonStats objects for new fields
             for ps in getattr(s, 'player_stats', {}).values():
@@ -666,7 +693,11 @@ class CommissionerGame:
              _last_generational_draft=0,
              _tanking_teams=set(),
              _failed_tank_teams=set(),
+             suspicion=0.0,
         )
+        # The config is saved with the league: bring older leagues up to the 12/31/2026 value
+        if league.cfg.legitimacy_pop_penalty == 0.03:
+            league.cfg.legitimacy_pop_penalty = 0.05
         for team in league.teams:
             _fix(team,
                  _tanking_for_pick=False,
@@ -684,6 +715,8 @@ class CommissionerGame:
              _walkout_just_formed=False,
              _current_season=None,
              _heavy_sharing_seasons=0,
+             _offseason_pending=False,
+             _scandal=None,
         )
 
         return patched
@@ -1168,12 +1201,21 @@ class CommissionerGame:
         try:
             self._start_menu()
             while True:
-                self.season_num += 1
-                season = self._run_one_season()
+                if self._offseason_pending:
+                    # Reopened a save from a quit mid-offseason: redo that whole offseason
+                    season = self.league.seasons[-1]
+                else:
+                    self.season_num += 1
+                    season = self._run_one_season()
+                    # Autosave before the offseason starts. A quit during the offseason keeps
+                    # this save, so the draft, signings and hires are never left half done.
+                    self._offseason_pending = True
+                    _trim_old_game_logs(self.league)
+                    _do_save(self)
                 self._show_summary(season)
                 self._post_season(season)
-                _trim_old_game_logs(self.league)
-                _do_save(self)   # autosave after every completed season
+                self._offseason_pending = False
+                _do_save(self)   # autosave after every completed offseason
                 while True:
                     idx = choose(
                         ["Next season", "View reports", "Save & quit", "Quit without saving"],
@@ -1198,7 +1240,11 @@ class CommissionerGame:
             # autosave from the end of the previous season stays, and the season replays.
             mid_season = (self.league is not None
                           and self.season_num > len(self.league.seasons))
-            if self.league is not None and self.league.seasons and not mid_season:
+            if self.league is not None and self._offseason_pending and not mid_season:
+                clear()
+                print(f"\n  {GREEN}Game saved after Season {self.season_num}.{RESET}  "
+                      f"The offseason will replay from the start.\n")
+            elif self.league is not None and self.league.seasons and not mid_season:
                 _do_save(self)
                 clear()
                 print(f"\n  {GREEN}Game saved.{RESET}  See you next season, Commissioner.\n")
@@ -1293,6 +1339,7 @@ class CommissionerGame:
         prior_stats = league.seasons[-1].player_stats if league.seasons else {}
         season.compute_mip(prior_stats)
         self._play_playoffs_interactive(season)
+        self._roll_scandal(season)
         league.seasons.append(season)
         # Phase 1: advance players, surface retirements/FA for interactive handling
         self._retiring_this_season, self._new_fas_this_season = (
@@ -1312,6 +1359,79 @@ class CommissionerGame:
         # COY must be set before _show_summary so the awards screen can display it
         league.update_all_coach_happiness(season)
         return season
+
+    # ── Suspicion & the rigging scandal ────────────────────────────────────────
+
+    def _roll_scandal(self, season: Season) -> None:
+        """Decide whether this season's interventions come out.
+
+        Rolled before the season is saved, so quitting and reopening can't change it."""
+        league = self.league
+        self._scandal = None
+        if not season.interventions:
+            league.suspicion = max(0.0, league.suspicion - SUSPICION_DECAY)
+        elif random.random() < league.suspicion:
+            # The story is about the champion's fixed series if there was one
+            iv = next((x for x in reversed(season.interventions) if x["favored"] is season.champion),
+                      season.interventions[-1])
+            self._scandal = dict(iv, denial_works=random.random() < SCANDAL_DENY_ODDS)
+
+    def _handle_rigging_scandal(self, season: Season) -> None:
+        """The fix is out: deny it, take the blame, or blame the owner who benefited."""
+        sc = self._scandal
+        if not sc:
+            return
+        league, sn = self.league, season.number
+        team, owner = sc["favored"], sc["favored"].owner
+        fav, opp = team.franchise_at(sn).name, sc["opponent"].franchise_at(sn).name
+        fine = max(0.0, min(25.0, self._treasury))
+        fine_s = f", −${fine:z.0f}M" if fine >= 0.5 else ""
+
+        clear()
+        header("SCANDAL: THE FIX IS OUT", f"After Season {sn}")
+        play_sound("scandal")
+        print(f"\n  {RED}{BOLD}Reporters say the league office fixed a playoff series.{RESET}\n")
+        print(f"  {sc['round']}: {BOLD}{fav}{RESET} vs {opp}")
+        if sc["rigged"] and sc["blowouts"]:
+            n = sc["blowouts"]
+            print(f"  {fav} won {n} game{'s' if n != 1 else ''} by {BLOWOUT_MARGIN} or more, "
+                  f"and people noticed.")
+        print(f"\n  Legitimacy: {league.legitimacy:z.0%}   Treasury: ${self._treasury:z.0f}M")
+
+        options = [f"Deny it  {MUTED}{SCANDAL_DENY_ODDS:z.0%} chance it blows over, otherwise{RESET} "
+                   f"{RED}−40% legitimacy{RESET}",
+                   f"Take the blame  {RED}−25% legitimacy{fine_s}{RESET}"]
+        if owner:
+            options.append(f"Blame {owner.name}, the {team.franchise_at(sn).nickname} owner  {RED}−10% legitimacy{RESET}  "
+                           f"{MUTED}and they turn against you{RESET}")
+        choice = choose(options, "How do you respond?", default=1)
+
+        proven = True
+        if choice == 0 and sc["denial_works"]:
+            proven = False
+            print(f"\n  {GREEN}The story fades.{RESET} Nobody could prove it.")
+        elif choice == 0:
+            league.legitimacy = max(0.0, league.legitimacy - 0.40)
+            print(f"\n  {RED}The denial falls apart.{RESET} The league's own records prove the fix.")
+        elif choice == 1:
+            league.legitimacy = max(0.0, league.legitimacy - 0.25)
+            self._treasury -= fine
+            print(f"\n  {GOLD}You take the blame.{RESET}"
+                  + (f" The league pays ${fine:z.0f}M to settle the claims." if fine_s else ""))
+        else:
+            league.legitimacy = max(0.0, league.legitimacy - 0.10)
+            owner.happiness = min(owner.happiness, 0.15)
+            owner.threat_level = THREAT_DEMAND
+            owner.grievance = "You fixed that series and let me take the fall for it."
+            owner._seasons_unhappy += 2
+            print(f"\n  {GOLD}{owner.name} takes the fall.{RESET} They won't forget it.")
+        if proven and team is season.champion:
+            season.title_tainted = True
+            print(f"  The {fav} title gets an asterisk in league history.")
+        league.suspicion = 0.0
+        self._scandal = None
+        print(f"\n  Legitimacy: {league.legitimacy:z.0%}   Suspicion: 0%")
+        press_enter()
 
     # ── Interactive playoffs ───────────────────────────────────────────────────
 
@@ -1347,6 +1467,16 @@ class CommissionerGame:
             for s1, s2 in matchups:
                 favored, bonus_val = bonuses.get((s1, s2), (None, 0.0))
                 winner, games = self._play_series_with_bonus(s1, s2, season, favored, bonus_val)
+                if favored is not None:
+                    season.interventions.append(dict(
+                        round=rname, favored=favored, opponent=s2 if favored is s1 else s1,
+                        rigged=bonus_val >= RIG_BONUS, won=winner is favored,
+                        blowouts=sum(1 for g in games if g.winner is favored
+                                     and abs(g.home_score - g.away_score) >= BLOWOUT_MARGIN)))
+                    if bonus_val >= RIG_BONUS:
+                        self.league.suspicion = min(
+                            1.0, self.league.suspicion
+                            + SUSPICION_BLOWOUT * season.interventions[-1]["blowouts"])
                 for g in games:
                     season._record(g)
                 round_series.append(PlayoffSeries(s1, s2, winner, games))
@@ -1555,12 +1685,6 @@ class CommissionerGame:
         Returns (bonuses dict, updated intervention count).
         bonuses maps (s1, s2) → (favored_team, quality_bonus).
         """
-        # Nudge / rig parameters
-        NUDGE_BONUS  = 0.06
-        RIG_BONUS    = 0.18
-        NUDGE_BASE   = 0.03   # legitimacy cost
-        RIG_BASE     = 0.10
-
         bonuses: dict = {}
         league = self.league
         cfg = season.cfg
@@ -1687,6 +1811,7 @@ class CommissionerGame:
                    + (GREEN if league.legitimacy >= 0.8 else
                       (GOLD if league.legitimacy >= 0.5 else RED))
                    + f"{league.legitimacy:z.0%}" + RESET
+                   + f"  ·  Suspicion: {_suspicion_color(league.suspicion)}{league.suspicion:z.0%}{RESET}"
                    + (f"  {MUTED}({n_done} intervention{'s' if n_done!=1 else ''} this season){RESET}"
                       if n_done > 0 else ""))
 
@@ -1858,6 +1983,7 @@ class CommissionerGame:
 
             # Compounding cost display
             legit  = league.legitimacy
+            susp   = league.suspicion
             mult   = 1.0 + 0.5 * n_done
             n_cost = NUDGE_BASE * mult
             r_cost = RIG_BASE   * mult
@@ -1865,11 +1991,13 @@ class CommissionerGame:
             legit_after_r = max(0.0, legit - r_cost)
             print(f"  {MUTED}Intervention #{n_done+1} this season  —  cost multiplier {mult:z.1f}×{RESET}")
             print(f"  {GOLD}Nudge{RESET}  small edge (+{NUDGE_BONUS:z.0%} shooting)  "
-                  f"{RED}−{n_cost:z.0%} legitimacy{RESET}  → {legit_after_n:z.0%}")
+                  f"{RED}−{n_cost:z.0%} legitimacy{RESET}  → {legit_after_n:z.0%}   "
+                  f"{RED}+{SUSPICION_NUDGE:z.0%} suspicion{RESET}  → {min(1.0, susp + SUSPICION_NUDGE):z.0%}")
             print(f"  {RED}Rig  {RESET}  strong edge (+{RIG_BONUS:z.0%} shooting)  "
-                  f"{RED}−{r_cost:z.0%} legitimacy{RESET}  → {legit_after_r:z.0%}")
-            if legit < 0.4:
-                print(f"\n  {RED}⚠  Legitimacy is dangerously low — further interventions risk a scandal.{RESET}")
+                  f"{RED}−{r_cost:z.0%} legitimacy{RESET}  → {legit_after_r:z.0%}   "
+                  f"{RED}+{SUSPICION_RIG:z.0%} suspicion{RESET}  → {min(1.0, susp + SUSPICION_RIG):z.0%}")
+            print(f"  {MUTED}Suspicion is the chance of a scandal after this season. Each rigged win by "
+                  f"{BLOWOUT_MARGIN}+ adds {SUSPICION_BLOWOUT:z.0%}.{RESET}")
             print()
 
             fav_choice = choose(
@@ -1894,6 +2022,7 @@ class CommissionerGame:
             bonus_val  = NUDGE_BONUS if type_choice == 0 else RIG_BONUS
             legit_cost = n_cost       if type_choice == 0 else r_cost
             league.legitimacy = max(0.0, legit - legit_cost)
+            league.suspicion = min(1.0, susp + (SUSPICION_NUDGE if type_choice == 0 else SUSPICION_RIG))
             bonuses[(s1, s2)] = (favored, bonus_val)
             n_done += 1
 
@@ -2864,6 +2993,9 @@ class CommissionerGame:
                 ev.setdefault(esn, []).append(f"~{name.split()[-1][:8]}")
             for esn, old, new, *_ in league.relocation_log:
                 ev.setdefault(esn, []).append(f">{new.split()[-1][:8]}")
+            for s in seasons:
+                if s.title_tainted:
+                    ev.setdefault(s.number, []).append("FIXED")
 
             CC, REC, RU = 22, 10, 16
             w(f"  {'S':>3}  {'Champion':<{CC}}  {'W-L':<{REC}}  "
@@ -3901,6 +4033,8 @@ class CommissionerGame:
                 # ── Champion / record / runner-up ────────────────────────────
                 if s.champion:
                     champ_name = s.champion.franchise_at(s.number).name[:COL_CHAMP]
+                    if s.title_tainted:
+                        champ_name = champ_name[:COL_CHAMP - 1] + "*"
                     w  = s.reg_wins(s.champion)
                     lo = s.reg_losses(s.champion)
                     record = f"{w}–{lo}"
@@ -3958,12 +4092,14 @@ class CommissionerGame:
                     print(f"       {MUTED}{'  ·  '.join(award_parts)}{RESET}")
 
             divider()
+            if any(s.title_tainted for s in chunk):
+                print(f"  {MUTED}* The league was caught fixing a series this team won{RESET}")
             total = len(seasons)
             showing = f"Seasons {page+1}–{min(page+PAGE, total)} of {total}"
             nav = []
             if page > 0:             nav.append(f"{CYAN}[P]{RESET}rev")
             if page + PAGE < total:  nav.append(f"{CYAN}[N]{RESET}ext")
-            nav.append(f"{CYAN}[Q]{RESET}uit")
+            nav.append(f"{CYAN}[Enter]{RESET} back")
             print(f"\n  {showing}    {' · '.join(nav)}")
             raw = prompt("").lower()
             if raw == "p" and page > 0:
@@ -4126,7 +4262,7 @@ class CommissionerGame:
             nav = []
             if page > 0:            nav.append(f"{CYAN}[P]{RESET}rev")
             if page + PAGE < total: nav.append(f"{CYAN}[N]{RESET}ext")
-            nav.append(f"{CYAN}[Q]{RESET}uit")
+            nav.append(f"{CYAN}[Enter]{RESET} back")
             print(f"\n  {showing}    {' · '.join(nav)}")
             raw = prompt("").lower()
             if raw == "p" and page > 0:
@@ -4336,7 +4472,7 @@ class CommissionerGame:
             nav = []
             if page > 0:            nav.append(f"{CYAN}[P]{RESET}rev")
             if page + PAGE < total: nav.append(f"{CYAN}[N]{RESET}ext")
-            nav.append(f"{CYAN}[Q]{RESET}uit")
+            nav.append(f"{CYAN}[Enter]{RESET} back")
             print(f"\n  {showing}    {' · '.join(nav)}")
             raw = prompt("").lower()
             if raw == "p" and page > 0:
@@ -4646,7 +4782,7 @@ class CommissionerGame:
             nav = []
             if page > 0:          nav.append(f"{CYAN}[P]{RESET}rev")
             if page < PAGES - 1:  nav.append(f"{CYAN}[N]{RESET}ext")
-            nav.append(f"{CYAN}[Q]{RESET}uit")
+            nav.append(f"{CYAN}[Enter]{RESET} back")
             print(f"\n  Page {page+1}/{PAGES}    {' · '.join(nav)}")
             raw = prompt("").lower()
             if   raw == "p" and page > 0:         page -= 1
@@ -5013,7 +5149,7 @@ class CommissionerGame:
             nav = []
             if page > 0:          nav.append(f"{CYAN}[P]{RESET}rev")
             if page < PAGES - 1:  nav.append(f"{CYAN}[N]{RESET}ext")
-            nav.append(f"{CYAN}[Q]{RESET}uit")
+            nav.append(f"{CYAN}[Enter]{RESET} back")
             pg_labels = ["Season Leaders", "Best Single Seasons", "Career Leaders"]
             print(f"\n  {pg_labels[page]}   page {page+1}/{PAGES}    {' · '.join(nav)}")
             raw = prompt("").lower()
@@ -5672,6 +5808,7 @@ class CommissionerGame:
         # Update owner happiness now that P&L is finalized
         # (coach happiness already computed in _run_one_season so COY shows in awards)
         league.update_all_owner_happiness(season)
+        self._handle_rigging_scandal(season)
 
         # Generational draft: inject pre-named prospects before the draft runs
         is_gen_draft_season = (league._generational_draft_season == sn)
@@ -6165,6 +6302,8 @@ class CommissionerGame:
         NUDGE_COST = 10.0
         RIG_LEG    = 0.08
         NUDGE_LEG  = 0.02
+        NUDGE_BOOST = 0.5    # multiplies the team's share of the odds by 1 + boost
+        RIG_BOOST   = 2.0
 
         # Build candidate destinations (teams with empty slots, excluding current team)
         candidates = [t for t in league.teams
@@ -6238,16 +6377,21 @@ class CommissionerGame:
 
         can_nudge = self._treasury >= NUDGE_COST
         can_rig   = self._treasury >= RIG_COST and league.legitimacy >= RIG_LEG + 0.01
+        def _odds_after(t: Team, boost: float) -> str:
+            """Chance the player signs with t once the commissioner steps in."""
+            boosted = scores[t] * (1 + boost)
+            return f"Odds: {probs[t]:z.0%} → {boosted / (total - scores[t] + boosted):z.0%}"
+
         options  = []
         handlers = []
         for i, t in enumerate(dest_list[:3], 1):
             if can_nudge:
                 options.append(f"Nudge → {t.franchise_at(sn).name:<{_TW(24)}}  "
-                                f"{MUTED}Cost: ${NUDGE_COST:z.0f}M  Leg: -{NUDGE_LEG:z.0%}{RESET}")
+                                f"{MUTED}Cost: ${NUDGE_COST:z.0f}M  Leg: -{NUDGE_LEG:z.0%}  {_odds_after(t, NUDGE_BOOST)}{RESET}")
                 handlers.append(("nudge", t))
             if can_rig:
                 options.append(f"{RED}Rig{RESET}   → {t.franchise_at(sn).name:<{_TW(24)}}  "
-                                f"{MUTED}Cost: ${RIG_COST:z.0f}M  Leg: -{RIG_LEG:z.0%}{RESET}")
+                                f"{MUTED}Cost: ${RIG_COST:z.0f}M  Leg: -{RIG_LEG:z.0%}  {_odds_after(t, RIG_BOOST)}{RESET}")
                 handlers.append(("rig", t))
         options.append(f"{MUTED}No intervention — let it play out{RESET}")
         handlers.append(("none", None))
@@ -6258,7 +6402,7 @@ class CommissionerGame:
         if action in ("nudge", "rig"):
             cost = NUDGE_COST if action == "nudge" else RIG_COST
             leg  = NUDGE_LEG  if action == "nudge" else RIG_LEG
-            boost = 0.5 if action == "nudge" else 2.0
+            boost = NUDGE_BOOST if action == "nudge" else RIG_BOOST
             self._treasury        -= cost
             league.legitimacy      = max(0.0, league.legitimacy - leg)
             scores[forced_team]   *= (1 + boost)
@@ -6376,6 +6520,9 @@ class CommissionerGame:
         print()
         rig_slots = 2 if (is_gen_draft and len(gen_prospects) >= 2) else 1
         rigs_used = 0
+        if self._treasury >= 10.0:
+            print(f"  {MUTED}Influencing the lottery costs{RESET} {RED}$10M{RESET} {MUTED}and{RESET} "
+                  f"{RED}2% legitimacy{RESET}  {MUTED}(treasury ${self._treasury:z.0f}M){RESET}")
         while rigs_used < rig_slots and self._treasury >= 10.0:
             pick_label = f"pick #{rigs_used + 1}" if rig_slots > 1 else "top pick"
             raw = prompt(f"Influence lottery? Enter team # to move to {pick_label} (Enter to skip):")
@@ -7042,7 +7189,10 @@ class CommissionerGame:
             print(f"  Treasury    {treas_color}${self._treasury:z.0f}M{RESET}  "
                   f"{MUTED}(+${self._last_revenue:z.0f}M revenue this season){RESET}")
             print(f"  Legitimacy  {legit_color}{legit:z.0%}{RESET}"
-                  f"{MUTED}  — rises +2%/season, costs 8% per G7 intervention{RESET}")
+                  f"{MUTED}  — rises +2%/season, playoff interventions cost 3% (nudge) or 10% (rig) and up{RESET}")
+            susp = league.suspicion
+            print(f"  Suspicion   {_suspicion_color(susp)}{susp:z.0%}{RESET}"
+                  f"{MUTED}  — chance of a scandal after any season you intervene in{RESET}")
             if league._talent_boost_seasons_left > 0:
                 print(f"  Talent      {GREEN}investment active "
                       f"· {league._talent_boost_seasons_left} seasons left{RESET}")
@@ -9694,21 +9844,14 @@ class CommissionerGame:
             else:
                 print(f"  {CYAN}[{i:2}]{RESET} {f.name:<{_TW(28)}} {metro:>z5.1f}  {f.draw_factor:>z4.2f}")
 
-        print(f"\n  {CYAN}[ 0]{RESET} {MUTED}Skip expansion this season{RESET}")
-        print(f"  {MUTED}Enter = auto-select {max_add} random market(s){RESET}")
+        print(f"\n  {CYAN}[ 0]{RESET} {MUTED}Skip expansion this season{RESET}  {GOLD}← default{RESET}")
         n_add  = 0
         chosen = []   # list of franchises
 
         while n_add < max_add:
-            raw = prompt(f"Add a franchise? Enter number or 0 to stop [{n_add}/{max_add} selected]:")
+            raw = prompt(f"Add a franchise? Enter a number, or Enter to stop [{n_add}/{max_add} selected]:")
             if raw == "":
-                picks = random.sample([f for f in top_candidates if f not in chosen],
-                                      min(max_add - n_add, len(top_candidates) - n_add))
-                for pick in picks:
-                    chosen.append(pick)
-                    n_add += 1
-                    print(f"  {GREEN}✓ {pick.name} added.{RESET}")
-                break
+                break          # Enter never adds a team the player did not pick
             if not _isnum(raw):
                 continue
             val = int(raw)

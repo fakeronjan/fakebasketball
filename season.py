@@ -276,6 +276,8 @@ class Season:
         self.regular_season_standings: list[Team] = []  # snapshot after regular season
         self.playoff_rounds: list[list[PlayoffSeries]] = []
         self.champion: Team | None = None
+        self.interventions: list[dict] = []   # playoff series the commissioner nudged or rigged
+        self.title_tainted: bool = False      # the champion's fixed series came out
 
         # ── Player statistics (regular season) ────────────────────────────────
         self.player_stats: dict[int, PlayerSeasonStats] = {}  # player_id → stats

@@ -86,7 +86,8 @@ class League:
         self._merger_eligible_seasons: int = 0
         self._last_merger_season: int = 0
         self._next_team_id: int = len(self.teams) + 1
-        self.legitimacy: float = 1.0   # 0–1; drops with G7 interventions, recovers passively
+        self.legitimacy: float = 1.0   # 0–1; drops with playoff interventions, recovers passively
+        self.suspicion: float = 0.0    # 0–1; chance a season with an intervention ends in a scandal
         self.free_agent_pool: list[Player] = []
         self.draft_pool: list[Player] = []
         # Owner system
@@ -2186,11 +2187,11 @@ class League:
             drama_score_comp = 0.30 + 0.70 * drama_idx
             g7s = sum(1 for sr in all_series if len(sr.games) == max_g)
             if g7s == 0:
-                drama_label = f"No Game 7s — postseason felt decisive"
+                drama_label = f"No Game {max_g}s — postseason felt decisive"
             elif g7s == 1:
-                drama_label = f"1 Game 7 this postseason"
+                drama_label = f"1 Game {max_g} this postseason"
             else:
-                drama_label = f"{g7s} Game 7s — compelling postseason"
+                drama_label = f"{g7s} Game {max_g}s — compelling postseason"
             if upset_rate >= 0.4:
                 drama_label += " — major upsets"
         else:

@@ -136,7 +136,7 @@ class Config:
     team_cost_per_metro:     float = 0.11   # $0.11M per million effective_metro per season (progressive curve applied at runtime)
     # ── Legitimacy ────────────────────────────────────────────────────────────
     legitimacy_recovery: float = 0.02
-    legitimacy_pop_penalty: float = 0.03
+    legitimacy_pop_penalty: float = 0.05
     # ── Player model ──────────────────────────────────────────────────────────
     player_slots: int = 3                    # cornerstone slots per team
     slot_weight_star:    float = 0.50        # Star weight in team rating aggregation
