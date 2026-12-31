@@ -1391,7 +1391,9 @@ class CommissionerGame:
         header("SCANDAL: THE FIX IS OUT", f"After Season {sn}")
         play_sound("scandal")
         print(f"\n  {RED}{BOLD}Reporters say the league office fixed a playoff series.{RESET}\n")
-        print(f"  {sc['round']}: {BOLD}{fav}{RESET} vs {opp}")
+        rname = {"SF": "Semifinals", "QF": "Quarterfinals", "R1": "First round",
+                 "R16": "First round"}.get(sc["round"], sc["round"])
+        print(f"  {rname}: {BOLD}{fav}{RESET} vs {opp}")
         if sc["rigged"] and sc["blowouts"]:
             n = sc["blowouts"]
             print(f"  {fav} won {n} game{'s' if n != 1 else ''} by {BLOWOUT_MARGIN} or more, "
